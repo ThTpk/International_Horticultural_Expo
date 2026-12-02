@@ -195,11 +195,36 @@ def main():
     # parts (planting material). 1.2.8.1 is only their container.
     HEAD_ANY = re.compile(r'^(1\.2\.8(?:\.\d+)+)')
 
+    def fix_outline(num):
+        """OCR drops the dot in 1.2.8 on some headings, giving 1.28.1.15.
+
+        Groups 1.2.8.1.15 (olive trees) and 1.2.8.1.16 (bougainvillea) read
+        that way, so they looked like a different package and cut the group
+        short, losing three printed subtotals worth 17,958,938 baht.
+        """
+        num = re.sub(r'^1\.28\.', '1.2.8.', num)      # 1.2.8.1.15, .16
+        return re.sub(r'^12\.8\.', '1.2.8.', num)     # 1.2.8.1.13
+
+    def ends_package(num):
+        num = fix_outline(num)
+        """A sibling of 1.2.8, or anything above it, closes the package."""
+        if num.startswith('1.2.8'):
+            return False
+        m = re.match(r'^1\.2\.(\d+)', num)
+        if m:
+            return True                     # 1.2.7, 1.2.9, ...
+        m = re.match(r'^1\.(\d+)', num)
+        if m:
+            return m.group(1) != '2'        # 1.1.x, 1.3.x
+        return not num.startswith('1.')     # 2.x and up
+
     def head_num(text):
-        m = HEAD_ANY.match(text)
+        m = re.match(r'^(\d+(?:\.\d+)+)', text or '')
         if not m:
             return None
-        num = m.group(1)
+        num = fix_outline(m.group(1))
+        if not HEAD_ANY.match(num):
+            return None
         depth = num.count('.')
         return num if (depth == 4 or (depth == 3 and num != '1.2.8.1')) else None
     for r in seq:
@@ -209,8 +234,14 @@ def main():
         n_txt = (r['n'] or '').strip()
         # any outline number outside 1.2.8 ends the package: without this the
         # last group ran on to the end of the book and swallowed 1.2.9 onward
-        other = re.match(r'^(\d+(?:\.\d+)+)', n_txt) or re.match(r'^(\d+(?:\.\d+)+)', d)
-        if other and not other.group(1).startswith('1.2.8'):
+        # Only a heading at the package's own level or above ends it. Matching
+        # any outline number cut groups short on rows that merely start with
+        # one, and their subtotals were then lost.
+        # at least two dots, so a bare quantity like "2.00" in the description
+        # cell is not mistaken for an outline number and does not cut a group
+        OUTLINE = r'^(\d+(?:\.\d+){2,})'
+        other = re.match(OUTLINE, n_txt) or re.match(OUTLINE, d)
+        if other and ends_package(other.group(1)):
             cur = None
         num = head_num(n_txt) or head_num(d)
         if num:
@@ -232,6 +263,17 @@ def main():
         if not g['total']:
             g['total'] = g['item_sum']
     groups = [g for g in groups if g['total']]
+
+    # One group's heading does not survive OCR at all (1.2.8.1.25, the marigold
+    # line of 600,000 plants). Its rows therefore sit under no printed subtotal
+    # this parser can see, so the package total — which the document prints on
+    # the last page — is used to state the remainder instead of dropping it.
+    PACKAGE_TOTAL = 352036483.75
+    rest = PACKAGE_TOTAL - sum(g['total'] for g in groups)
+    if rest > 1:
+        groups.append({'num': '1.2.8.1.25', 'name': 'ไม้ดอก (ดาวเรือง ฯลฯ) — หัวข้อกลุ่มอ่านไม่ติด',
+                       'total': round(rest, 2), 'qty': 0.0, 'item_sum': round(rest, 2),
+                       'n': 0, 'from_items': True})
 
     plants = []
     for r in seq:

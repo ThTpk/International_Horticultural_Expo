@@ -577,9 +577,11 @@ function plants(){
   tb.append(el('tr',{},
     el('td',{}),el('td',{class:'muted'},'ยอด 1.2.8 ที่พิมพ์ไว้ในแบบ ปร.5'),
     el('td',{class:'n muted'},fmt0(BASE)),el('td',{}),el('td',{})));
+  const gap=BASE-sum;
   tb.append(el('tr',{},
-    el('td',{}),el('td',{class:'muted'},'ยังจับไม่ได้ — กลุ่มที่แถว “รวมราคา” อ่านไม่ติด'),
-    el('td',{class:'n muted'},fmt0(BASE-sum)+' ('+Math.round((BASE-sum)/BASE*100)+'%)'),
+    el('td',{}),
+    el('td',{class:'muted'}, Math.abs(gap)<1 ? 'ส่วนต่าง — ตรงกันพอดี' : 'ยังจับไม่ได้'),
+    el('td',{class:'n muted'}, Math.abs(gap)<1 ? '0.00' : fmt0(gap)),
     el('td',{}),el('td',{})));
 
   const tp=document.querySelector('#t-plants tbody'); tp.textContent='';
