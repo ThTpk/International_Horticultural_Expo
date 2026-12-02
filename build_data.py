@@ -191,24 +191,46 @@ def main():
     # page's tables and rows are appended as they appear
     seq = [r for r in rows if r['b'] == 'v3']
     groups, cur = [], None
-    HEAD = re.compile(r'^(1\.2\.8\.1\.\d+)')
+    # 1.2.8.1.N are the plant groups; 1.2.8.2 and up are the package's other
+    # parts (planting material). 1.2.8.1 is only their container.
+    HEAD_ANY = re.compile(r'^(1\.2\.8(?:\.\d+)+)')
+
+    def head_num(text):
+        m = HEAD_ANY.match(text)
+        if not m:
+            return None
+        num = m.group(1)
+        depth = num.count('.')
+        return num if (depth == 4 or (depth == 3 and num != '1.2.8.1')) else None
     for r in seq:
         d = (r['d'] or '').strip()
         # the heading sits in the item-number cell on some pages and in the
         # description on others, sometimes with the name beside the number
         n_txt = (r['n'] or '').strip()
-        m = HEAD.match(n_txt) or HEAD.match(d)
-        if m:
+        # any outline number outside 1.2.8 ends the package: without this the
+        # last group ran on to the end of the book and swallowed 1.2.9 onward
+        other = re.match(r'^(\d+(?:\.\d+)+)', n_txt) or re.match(r'^(\d+(?:\.\d+)+)', d)
+        if other and not other.group(1).startswith('1.2.8'):
+            cur = None
+        num = head_num(n_txt) or head_num(d)
+        if num:
             name = re.sub(r'^1\.2\.8[\d.]*\s*', '', d).strip() \
                 or re.sub(r'^1\.2\.8[\d.]*\s*', '', n_txt).strip()
-            cur = {'num': m.group(1), 'name': name,
-                   'total': 0.0, 'qty': 0.0, 'n': 0}
+            cur = {'num': num, 'name': name, 'total': 0.0, 'qty': 0.0,
+                   'item_sum': 0.0, 'n': 0}
             groups.append(cur)
         elif cur and d.startswith('รวมราคา'):
             cur['total'] += r['t'] or 0
             cur['qty'] += r['q'] or 0
         elif cur and r['t'] and not r['roll']:
+            cur['item_sum'] += r['t']
             cur['n'] += 1
+    # a group whose printed subtotal did not come through falls back to the sum
+    # of its own rows, which is what that subtotal adds up
+    for g in groups:
+        g['from_items'] = not g['total']
+        if not g['total']:
+            g['total'] = g['item_sum']
     groups = [g for g in groups if g['total']]
 
     plants = []

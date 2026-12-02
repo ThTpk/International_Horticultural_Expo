@@ -570,9 +570,17 @@ function plants(){
       el('td',{class:'n'},g.qty?fmt0(g.qty):'—'),
       el('td',{class:'n'},String(g.n))));
   });
+  const BASE=352036484;          // 1.2.8 cost base as printed in por-ror 5
   tb.append(el('tr',{},
-    el('td',{}),el('td',{},el('b',{},'รวมกลุ่มที่อ่านได้แล้ว')),
+    el('td',{}),el('td',{},el('b',{},'รวมกลุ่มที่จับได้')),
     el('td',{class:'n'},el('b',{},fmt0(sum))),el('td',{}),el('td',{})));
+  tb.append(el('tr',{},
+    el('td',{}),el('td',{class:'muted'},'ยอด 1.2.8 ที่พิมพ์ไว้ในแบบ ปร.5'),
+    el('td',{class:'n muted'},fmt0(BASE)),el('td',{}),el('td',{})));
+  tb.append(el('tr',{},
+    el('td',{}),el('td',{class:'muted'},'ยังจับไม่ได้ — กลุ่มที่แถว “รวมราคา” อ่านไม่ติด'),
+    el('td',{class:'n muted'},fmt0(BASE-sum)+' ('+Math.round((BASE-sum)/BASE*100)+'%)'),
+    el('td',{}),el('td',{})));
 
   const tp=document.querySelector('#t-plants tbody'); tp.textContent='';
   P.top.slice(0,25).forEach(p=>{
