@@ -35,17 +35,18 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);
       padding-left:max(16px,env(safe-area-inset-left,0px));
       padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
 h1,h2,h3{font-family:var(--font-head);font-weight:600;text-wrap:balance;margin:0}
-h1{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.1rem);line-height:1.3}
+h1{font-size:clamp(1.3rem,1.05rem + 1.1vw,1.75rem);line-height:1.25}
 h2{font-size:1.25rem;margin-block:2.5rem 0.75rem}
+section > h2:first-child{margin-top:1.1rem}
 h3{font-size:1rem;margin-block:1.5rem 0.5rem}
 a{color:var(--accent)}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 .small{font-size:.86rem}
 
-header.top{border-bottom:1px solid var(--line);background:var(--surface);padding-block:1.75rem 1.5rem}
+header.top{border-bottom:1px solid var(--line);background:var(--surface);padding-block:1rem .85rem}
 .eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.facts{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin-top:.9rem;font-size:.88rem;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;margin-top:.5rem;font-size:.82rem;color:var(--muted)}
 
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:.25rem;overflow-x:auto;padding-block:.5rem}
@@ -57,7 +58,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px
 section{display:none;padding-bottom:3rem}
 section.on{display:block}
 
-.tiles{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1rem}
+.tiles{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:1rem}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem}
 .tile .k{font-size:.82rem;color:var(--muted)}
 .tile .v{font:600 1.45rem/1.2 var(--font-head);font-variant-numeric:tabular-nums;margin-top:.25rem}
@@ -119,14 +120,13 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
 <main class="wrap">
 
 <section id="s-overview" class="on">
-  <h2>ยอดค่าใช้จ่ายแบ่งเป็นกี่หมวด</h2>
-  <p class="muted small">ตัวเลขทั้งหมดมาจากแบบ ปร.5 ในเอกสารต้นฉบับ ไม่ได้คำนวณขึ้นใหม่</p>
-  <div class="tiles" id="tiles"></div>
-
-  <h3>แผนผังงบประมาณ</h3>
-  <p class="muted small">พื้นที่ของแต่ละช่องเท่ากับเงินในหมวดนั้น คลิกช่องเพื่อไล่ลงหมวดย่อย</p>
+  <h2>งบ 1,693 ล้านบาท ลงไปอยู่ที่ไหนบ้าง</h2>
   <div class="ctl" id="tree-crumb" style="gap:.35rem;margin-bottom:.5rem"></div>
   <div id="c-tree"></div>
+  <p class="muted small" style="margin-top:.5rem">พื้นที่ของแต่ละช่องเท่ากับเงินในหมวดนั้น
+    คลิกช่องเพื่อไล่ลงหมวดย่อย · ตัวเลขทั้งหมดมาจากแบบ ปร.5 ในเอกสารต้นฉบับ ไม่ได้คำนวณขึ้นใหม่</p>
+
+  <div class="tiles" id="tiles"></div>
 
   <h3>สัดส่วนสามหมวดใหญ่</h3>
   <div class="bars" id="bars"></div>
@@ -725,27 +725,60 @@ function chartTree(){
       mk((c?(c.d||'').replace(/^[\d.]+\s*/,''):p).slice(0,26),()=>{treePath=treePath.slice(0,i+1);chartTree();}));
   });
 
-  const W=widthOf('c-tree'), H=Math.max(260, Math.min(430, W*0.5));
+  const W=widthOf('c-tree'), H=Math.max(300, Math.min(500, W*0.55));
   const cells=squarify(kids, 0, 0, W, H);
   const g=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img',
     'aria-label':'แผนผังงบประมาณตามหมวดงาน'});
   const tot=kids.reduce((s,d)=>s+d.value,0);
-  cells.forEach((c,i)=>{
-    const deeper = treeKids(c.num).length>0;
-    const op = 0.30 + 0.55*(c.value/cells[0].value);
+  // Three top-level groups alone would be three flat blocks, so each is
+  // subdivided by its own children: the shape of the budget shows at once.
+  cells.forEach(c=>{
+    const kids2 = treeKids(c.num);
+    const deeper = kids2.length>0;
+    const nest = deeper && c.w>120 && c.h>76;      // room for a layer inside
     const r=S('rect',{x:c.x+1,y:c.y+1,width:Math.max(0,c.w-2),height:Math.max(0,c.h-2),
-      rx:3, fill:'var(--accent)', 'fill-opacity':op.toFixed(3),
+      rx:3, fill:'var(--accent)',
+      'fill-opacity':nest?'0.16':(0.30+0.55*(c.value/cells[0].value)).toFixed(3),
       stroke:'var(--bg)','stroke-width':1.5,
       style:deeper?'cursor:pointer':''},
       S('title',{},document.createTextNode(
-        `${c.num} ${c.name}\n${fmt0(c.value)} บาท · ${(c.value/tot*100).toFixed(1)}%`
+        c.num+' '+c.name+'\n'+fmt0(c.value)+' บาท · '+(c.value/tot*100).toFixed(1)+'%'
         + (deeper?'\n(คลิกเพื่อไล่ลงหมวดย่อย)':''))));
     if(deeper) r.onclick=()=>{ treePath.push(c.num); chartTree(); };
     g.append(r);
-    if(c.w>74 && c.h>30){
-      g.append(S('text',{x:c.x+7,y:c.y+18,'font-size':11.5,fill:'var(--fg)',
-        'pointer-events':'none'},
-        document.createTextNode(clip(c.name, Math.floor((c.w-12)/6.6)))));
+
+    if(nest){
+      const inner=squarify(kids2, c.x+4, c.y+26, c.w-8, c.h-30);
+      inner.forEach(k=>{
+        const kr=S('rect',{x:k.x+0.75,y:k.y+0.75,width:Math.max(0,k.w-1.5),
+          height:Math.max(0,k.h-1.5),rx:2,fill:'var(--accent)',
+          'fill-opacity':(0.34+0.5*(k.value/inner[0].value)).toFixed(3),
+          stroke:'var(--bg)','stroke-width':1,style:'cursor:pointer'},
+          S('title',{},document.createTextNode(
+            k.num+' '+k.name+'\n'+fmt0(k.value)+' บาท · '+(k.value/tot*100).toFixed(1)+'%')));
+        kr.onclick=ev=>{ ev.stopPropagation();
+          treePath.push(treeKids(k.num).length ? k.num : c.num); chartTree(); };
+        g.append(kr);
+        if(k.w>64 && k.h>24)
+          g.append(S('text',{x:k.x+5,y:k.y+15,'font-size':10.5,fill:'var(--fg)',
+            'fill-opacity':.92,'pointer-events':'none'},
+            document.createTextNode(clip(k.name, Math.floor((k.w-10)/6.1)))));
+        if(k.w>64 && k.h>42)
+          g.append(S('text',{x:k.x+5,y:k.y+28,'font-size':9.5,fill:'var(--fg)',
+            'fill-opacity':.62,'pointer-events':'none'},
+            document.createTextNode(fmt0(k.value))));
+      });
+      g.append(S('text',{x:c.x+8,y:c.y+18,'font-size':12.5,'font-weight':'600',
+        fill:'var(--fg)','pointer-events':'none'},
+        document.createTextNode(clip(c.name+' · '+fmt0(c.value),
+                                     Math.floor((c.w-16)/6.9)))));
+    } else if(c.w>74 && c.h>=14){
+      // a sliver still gets its name, on one line, or it reads as a stray bar
+      const one = c.h<34;
+      g.append(S('text',{x:c.x+7,y:one?c.y+c.h/2+4:c.y+18,'font-size':one?10.5:11.5,
+        fill:'var(--fg)','pointer-events':'none'},
+        document.createTextNode(clip(one ? c.name+' · '+fmt0(c.value) : c.name,
+                                     Math.floor((c.w-12)/6.4)))));
       if(c.h>46)
         g.append(S('text',{x:c.x+7,y:c.y+33,'font-size':10.5,fill:'var(--fg)',
           'fill-opacity':.72,'pointer-events':'none'},
