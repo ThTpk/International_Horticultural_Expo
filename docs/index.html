@@ -140,6 +140,23 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
     <tbody></tbody></table></div>
 </section>
 
+<section id="s-plants">
+  <h2>งานต้นไม้ 408 ล้านบาท แตกเป็นอะไรบ้าง</h2>
+  <p class="muted small">หมวด 1.2.8 งานต้นไม้พร้อมวัสดุปลูก เป็นหมวดย่อยที่ใหญ่ที่สุดของโครงการ
+    ค่างานต้นทุน 352,036,484 บาท คูณ Factor F 1.1608 เป็นค่าก่อสร้าง 408,643,950 บาท</p>
+  <div class="bars" id="p-groups"></div>
+  <div class="tblbox"><table id="t-pgroups">
+    <thead><tr><th>ลำดับ</th><th>กลุ่มพรรณไม้</th><th class="n">รวมเป็นเงิน</th><th class="n">จำนวน</th><th class="n">รายการ</th></tr></thead>
+    <tbody></tbody></table></div>
+
+  <h3>พรรณไม้ที่ราคาต่อต้นสูงที่สุด</h3>
+  <div class="tblbox"><table id="t-plants">
+    <thead><tr><th>พรรณไม้</th><th class="n">จำนวน (ต้น)</th><th class="n">ราคา/ต้น</th><th class="n">ราคาที่ตั้งไว้</th><th class="n">รวมเป็นเงิน</th><th>ที่มา</th></tr></thead>
+    <tbody></tbody></table></div>
+
+  <div class="note" id="p-scale"></div>
+</section>
+
 <section id="s-items">
   <h2>ค้นรายการทั้งหมด</h2>
   <p class="muted small">ทุกบรรทัดในแบบ ปร.4 พิมพ์ชื่อวัสดุเพื่อดูว่าถูกตั้งราคาไว้เท่าไรบ้างในแต่ละจุดของโครงการ</p>
@@ -244,7 +261,7 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
 
 <script>
 const TABS = [
-  ['s-overview','ภาพรวม'], ['s-cats','หมวดงาน'], ['s-items','ค้นรายการ'],
+  ['s-overview','ภาพรวม'], ['s-cats','หมวดงาน'], ['s-plants','พรรณไม้'], ['s-items','ค้นรายการ'],
   ['s-dupes','ราคาไม่ตรงกัน'], ['s-cmp','เทียบราคากลาง'], ['s-method','วิธีทำ']
 ];
 const BOOKS = {v1:'ผนวก 3.1 เล่ม 1', v2:'ผนวก 3.1 เล่ม 2', v3:'ผนวก 3.2 จัดสวน'};
@@ -532,11 +549,58 @@ function chartSpread(){
   box.append(g);
 }
 
+function plants(){
+  const P=D.plants; if(!P) return;
+  const gs=[...P.groups].sort((a,b)=>b.total-a.total);
+  const bars=document.getElementById('p-groups'); bars.textContent='';
+  const max=gs.length?gs[0].total:1;
+  gs.slice(0,12).forEach(g=>{
+    bars.append(el('div',{class:'bar'},
+      el('div',{class:'lab'}, el('span',{},g.name.replace(/ ตามรายการ.*$/,'')),
+        el('span',{class:'num'}, fmt0(g.total))),
+      el('div',{class:'track'}, el('div',{class:'fill',style:`width:${g.total/max*100}%`}))));
+  });
+  const tb=document.querySelector('#t-pgroups tbody'); tb.textContent='';
+  let sum=0;
+  gs.forEach(g=>{ sum+=g.total;
+    tb.append(el('tr',{},
+      el('td',{class:'num'},g.num),
+      el('td',{},g.name.replace(/ ตามรายการ.*$/,'')),
+      el('td',{class:'n'},fmt0(g.total)),
+      el('td',{class:'n'},g.qty?fmt0(g.qty):'—'),
+      el('td',{class:'n'},String(g.n))));
+  });
+  tb.append(el('tr',{},
+    el('td',{}),el('td',{},el('b',{},'รวมกลุ่มที่อ่านได้แล้ว')),
+    el('td',{class:'n'},el('b',{},fmt0(sum))),el('td',{}),el('td',{})));
+
+  const tp=document.querySelector('#t-plants tbody'); tp.textContent='';
+  P.top.slice(0,25).forEach(p=>{
+    tp.append(el('tr',{},
+      el('td',{}, p.d.replace(/^-\s*/,'')),
+      el('td',{class:'n'}, fmt(p.q)),
+      el('td',{class:'n'}, fmt(p.rate)),
+      el('td',{class:'n'}, p.base?fmt0(p.base):'—'),
+      el('td',{class:'n'}, fmt0(p.t)),
+      el('td',{class:'src'}, 'ผนวก 3.2 น.'+p.p)));
+  });
+
+  const share=P.rates_total?Math.round(P.rates_round/P.rates_total*100):0;
+  document.getElementById('p-scale').innerHTML =
+    '<b>ราคาที่ตั้งไว้เป็นตัวเลขกลม แล้วถูกคูณลดทั้งกระดาน</b> — ราคาต่อหน่วยในเล่มนี้แทบทุกตัวเท่ากับ'+
+    ' ตัวเลขกลม × <b>'+P.scale+'</b> เช่น 799,641.04 = 800,000 × '+P.scale+
+    ' และ 489,780.13 = 490,000 × '+P.scale+' ค่าแรงก็เช่นกัน 299.87 = 300 × '+P.scale+'<br>'+
+    'ทดสอบกับอัตราราคาที่ไม่ซ้ำกันทั้ง '+fmt0(P.rates_total)+' ค่าในเล่มนี้ พบว่าลงตัวพอดี <b>'+
+    fmt0(P.rates_round)+' ค่า ('+share+'%)</b> ขณะที่โอกาสเกิดโดยบังเอิญอยู่ราว 4%<br>'+
+    '<b>เอกสารไม่ได้อธิบายว่าทำไม</b> ตัวเลขนี้เท่ากับการลดราคาลง 0.0449% ทุกรายการ '+
+    'ข้อสังเกตนี้เป็นการคำนวณจากตัวเลขในเอกสาร ส่วนเหตุผลเบื้องหลังยังไม่มีข้อมูลยืนยัน';
+}
+
 function drawCharts(){ chartTopCats(); chartDiff(); chartSpread(); }
 let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,200);});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
-  D=d; tabs(); overview(); cats(); items(); dupes(); cmp(); drawCharts();
+  D=d; tabs(); overview(); cats(); plants(); items(); dupes(); cmp(); drawCharts();
 }).catch(e=>{
   document.querySelector('main').prepend(
     el('div',{class:'note'},'โหลดข้อมูลไม่สำเร็จ: '+e.message));

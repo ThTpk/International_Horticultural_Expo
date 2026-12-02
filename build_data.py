@@ -138,7 +138,9 @@ def main():
     dupes.sort(key=lambda d: -(d['spread_pct'] or 0))
 
     # ---- por-ror 5 category tree -----------------------------------------
-    cats = []
+    # the same summary line is printed on more than one page, so the identical
+    # (number, name, amount) triple must count once
+    cats, cat_seen = [], set()
     for r in summary:
         desc = (r['description'] or '').strip()
         cc, cb = fnum(r['construction_cost']), fnum(r['cost_base'])
@@ -149,6 +151,10 @@ def main():
         probe = ((r['item_no'] or '').strip() + ' ' + desc).strip()
         m = re.match(r'^(\d+(?:\.\d+)*)', probe)
         num = m.group(1) if m else ''
+        dedup = (num, key_of(desc), cc, cb)
+        if dedup in cat_seen:
+            continue
+        cat_seen.add(dedup)
         cats.append({'b': r['book'], 'p': int(r['page']), 'f': r['form'],
                      'num': num, 'd': desc, 'base': cb, 'cost': cc,
                      'depth': num.count('.') if num else 0,
@@ -172,7 +178,64 @@ def main():
         })
     cmp_rows.sort(key=lambda r: -(abs(r['dm']) if r['dm'] is not None else -1))
 
+    # ---- the planting package (1.2.8), a quarter of the whole project -----
+    SCALE = 0.9995513          # every rate below is a round baht figure x this
+
+    def round_base(v):
+        if not v or v <= 1:
+            return None
+        b = round(v / SCALE)
+        return b if abs(b * SCALE - v) < 0.02 else None
+
+    # rows already follow document order: files are read page by page and each
+    # page's tables and rows are appended as they appear
+    seq = [r for r in rows if r['b'] == 'v3']
+    groups, cur = [], None
+    HEAD = re.compile(r'^(1\.2\.8\.1\.\d+)')
+    for r in seq:
+        d = (r['d'] or '').strip()
+        # the heading sits in the item-number cell on some pages and in the
+        # description on others, sometimes with the name beside the number
+        n_txt = (r['n'] or '').strip()
+        m = HEAD.match(n_txt) or HEAD.match(d)
+        if m:
+            name = re.sub(r'^1\.2\.8[\d.]*\s*', '', d).strip() \
+                or re.sub(r'^1\.2\.8[\d.]*\s*', '', n_txt).strip()
+            cur = {'num': m.group(1), 'name': name,
+                   'total': 0.0, 'qty': 0.0, 'n': 0}
+            groups.append(cur)
+        elif cur and d.startswith('รวมราคา'):
+            cur['total'] += r['t'] or 0
+            cur['qty'] += r['q'] or 0
+        elif cur and r['t'] and not r['roll']:
+            cur['n'] += 1
+    groups = [g for g in groups if g['total']]
+
+    plants = []
+    for r in seq:
+        if (r['u'] or '').strip() == 'ต้น' and r['mr'] and r['q'] and not r['roll']:
+            plants.append({'d': r['d'].strip(), 'q': r['q'], 'rate': r['mr'],
+                           'base': round_base(r['mr']), 't': r['t'],
+                           'p': r['p'], 'sec': r['s']})
+    seen_pl, uniq_pl = set(), []
+    for p in sorted(plants, key=lambda p: -(p['rate'] or 0)):
+        k = key_of(p['d'])
+        if k not in seen_pl:
+            seen_pl.add(k)
+            uniq_pl.append(p)
+
+    all_rates = sorted({r[k] for r in rows if r['b'] == 'v3'
+                        for k in ('mr', 'lr') if r[k] and r[k] > 1})
+    fitted = [v for v in all_rates if round_base(v)]
+
     data = {
+        'plants': {
+            'groups': groups,
+            'top': uniq_pl[:40],
+            'scale': SCALE,
+            'rates_total': len(all_rates),
+            'rates_round': len(fitted),
+        },
         'meta': {
             'project': 'โครงการจัดงานมหกรรมพืชสวนโลก อุดรธานี พ.ศ. 2569',
             'owner': 'กรมวิชาการเกษตร',
