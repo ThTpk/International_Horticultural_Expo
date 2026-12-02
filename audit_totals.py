@@ -182,6 +182,45 @@ def check_detail(by_num, blocks):
         print('   (ไม่มีหมวดที่จับคู่กับบล็อกใน ปร.4 ได้)')
 
 
+def check_por6():
+    """The final summary sheet (แบบสรุปราคากลางงานก่อสร้างอาคาร, book 1 page 3).
+
+    It carries only the three top-level groups and the project total, and the
+    total is also written out in words, so the figure can be checked twice.
+    """
+    print()
+    print('C. แบบสรุปราคากลาง (ทำหน้าที่เดียวกับ ปร.6) — เล่ม 1 หน้า 3')
+    print('-' * 90)
+    groups, stated = [], None
+    for r in csv.DictReader(io.open('csv/boq_summary.csv', encoding='utf-8-sig')):
+        if r['book'] != 'v1' or int(r['page']) != 3:
+            continue
+        d = (r['description'] or '').strip()
+        c = fnum(r['construction_cost'])
+        if c is None:
+            continue
+        num = num_of(d)
+        if num and num.count('.') == 1:
+            groups.append((num, re.sub(r'^[\d.]+\s*', '', d).strip(), c))
+        elif 'รวมค่าก่อสร้าง' in d:
+            stated = c
+    for num, name, c in groups:
+        print('   %-6s %-44s %18s' % (num, name[:44], format(c, ',.2f')))
+    s = sum(c for _, _, c in groups)
+    print('   %-51s %18s' % ('ผลรวมสามกลุ่ม', format(s, ',.2f')))
+    if stated is not None:
+        print('   %-51s %18s' % ('ยอดรวมที่พิมพ์ไว้', format(stated, ',.2f')))
+        print('   %-51s %18s  %s' % ('ต่าง', format(s - stated, ',.2f'),
+                                     'ตรง' if abs(s - stated) < 1 else '<<< ไม่ตรง'))
+    # the sheet also spells the total out; check the words against the figure
+    import json as _json, glob as _glob
+    for fp in _glob.glob('ocr/v1/v1_p0003.json'):
+        md = _json.load(io.open(fp, encoding='utf-8'))['markdown']
+        m = re.search(r'\(([^)]*บาท[^)]*)\)', md)
+        if m:
+            print('   %-51s %s' % ('ยอดเป็นตัวหนังสือ', m.group(1).strip()))
+
+
 def check_two_summaries(rows):
     """The two summary documents list the same categories. Do they agree?"""
     docs = sorted({r['doc'] for r in rows})
@@ -214,6 +253,7 @@ def main():
     print()
     by_num = check_hierarchy(rows)
     check_factor(rows)
+    check_por6()
     check_two_summaries(rows)
 
 
