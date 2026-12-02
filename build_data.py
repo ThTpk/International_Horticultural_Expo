@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Fold the three CSVs into one compact JSON for the analysis page."""
-import csv, io, json, re, collections
+import collections, csv, glob, io, json, os, re, shutil
 
 NOISE = re.compile(r'[\s\(\)\[\]\#\@\'"“”\-–—/:;,\.]+')
 LEAD_NO = re.compile(r'^[\d\.]+\s*')
@@ -191,7 +191,7 @@ def main():
         'sections': [{'b': b, 's': s, 'total': round(v, 2)}
                      for (b, s), v in totals_by_section.most_common()],
     }
-    import os, shutil
+    # docs/ is what GitHub Pages serves
     os.makedirs('docs', exist_ok=True)
     # GitHub Pages serves docs/ only, so the CSVs are copied in to be downloadable
     os.makedirs('docs/csv', exist_ok=True)
