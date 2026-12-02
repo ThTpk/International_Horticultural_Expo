@@ -185,38 +185,43 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
     <tbody></tbody></table></div>
 </section>
 
-<section id="s-stucco">
-  <h2>งานปูนปั้น 15 ล้านบาท เทียบกับราคาตลาด</h2>
-  <p class="muted small">หมวด 1.2.10 งานประติมากรรมปูนปั้น ในเล่มจัดสวน หน้า 104-106
-    เป็นงานที่บัญชีราคามาตรฐานของราชการแทบไม่มีรายการให้เทียบ
-    หน้านี้จึงเอาราคาที่ตั้งไว้ไปเทียบกับของที่สั่งซื้อได้จริงจากร้านในไทย พร้อมลิงก์ต้นทางทุกรายการ</p>
-  <div class="note" id="st-key"></div>
+<section id="s-market">
+  <h2>เทียบราคาตลาด — รายการที่บัญชีราคาราชการไม่ครอบคลุม</h2>
+  <p class="muted small">บัญชีราคามาตรฐานของราชการปี 2568 ใช้เทียบได้เพียงส่วนเดียวของโครงการนี้
+    งานประติมากรรม พรรณไม้ พื้นยางสังเคราะห์ และครุภัณฑ์สำเร็จรูป แทบไม่มีรายการให้เทียบเลย
+    หน้านี้จึงเอาราคาในแบบไปเทียบกับของที่สั่งซื้อได้จริง โดยเปิดหน้าประกาศของผู้ขายดูเองทุกหน้าเมื่อ 2 ธันวาคม 2569
+    และใช้บัญชีราชการเป็นตัวเทียบในหมวดที่มีรายการอยู่</p>
+  <div class="note" id="mk-key"></div>
 
-  <h3>ราคาต่อชิ้นที่ตั้งไว้ในแบบ ปร.4</h3>
-  <p class="muted small">จัดกลุ่มตามราคาต่อหน่วย ตัวเลขในวงเล็บคือราคาก่อนคูณตัวปรับ 0.9995 ที่ใช้ทั้งเล่ม</p>
-  <div class="tblbox"><table id="t-st-boq">
-    <thead><tr><th class="n">ราคา/ชิ้น</th><th>ตัวอย่างรายการในกลุ่ม</th><th class="n">ช่วงความสูง</th><th class="n">จำนวน</th><th class="n">รวมเป็นเงิน</th></tr></thead>
+  <h3>ราคาในแบบ เทียบกับของที่หาซื้อได้</h3>
+  <div id="c-market"></div>
+  <div class="tblbox"><table id="t-mk-cmp">
+    <thead><tr><th>หมวด</th><th>รายการในแบบ ปร.4</th><th class="n">ราคาในแบบ</th>
+      <th>ของที่เทียบ</th><th class="n">ราคาตลาด</th><th class="n">ต่างกี่เท่า</th><th>หมายเหตุ</th></tr></thead>
     <tbody></tbody></table></div>
 
-  <h3>เทียบกับของที่ซื้อได้จริง</h3>
-  <div id="c-stucco"></div>
-  <div class="tblbox"><table id="t-st-cmp">
-    <thead><tr><th>รายการในแบบ ปร.4</th><th class="n">ราคาที่ตั้งไว้</th><th>ของที่เทียบ</th><th class="n">ราคาตลาด</th><th class="n">ต่างกี่เท่า</th></tr></thead>
+  <h3>งานประติมากรรมปูนปั้น แยกตามราคาต่อชิ้น</h3>
+  <p class="muted small" id="st-sum"></p>
+  <p class="muted small">ราคาเดียวครอบคลุมหลายขนาดในกลุ่มเดียวกัน และทุกราคาเป็นเลขกลม
+    คูณด้วยตัวปรับ 0.9995 ที่ใช้ทั้งเล่ม ไม่ได้ถอดมาจากปริมาณวัสดุและค่าแรง</p>
+  <div class="tblbox"><table id="t-st-boq">
+    <thead><tr><th class="n">ราคา/ชิ้น</th><th>ตัวอย่างรายการในกลุ่ม</th>
+      <th class="n">ช่วงความสูง</th><th class="n">จำนวน</th><th class="n">รวมเป็นเงิน</th></tr></thead>
     <tbody></tbody></table></div>
 
   <h3>ราคาตลาดที่เก็บมา และแหล่งที่มา</h3>
-  <p class="muted small">เปิดดูหน้าประกาศทุกหน้าด้วยตัวเองเมื่อ 2 ธันวาคม 2569 · กดชื่อรายการเพื่อเปิดหน้าต้นทาง
-    · ดาวน์โหลด <a href="csv/market_stucco.csv">market_stucco.csv</a></p>
-  <div class="tblbox"><table id="t-st-mkt">
-    <thead><tr><th>รายการ</th><th>ขนาด</th><th class="n">ราคา</th><th>หน่วย</th><th>ผู้ขาย</th><th>แหล่งที่มา</th></tr></thead>
+  <p class="muted small">กดชื่อรายการเพื่อเปิดหน้าต้นทาง · ดาวน์โหลด <a href="csv/market_prices.csv">market_prices.csv</a></p>
+  <div class="tblbox"><table id="t-mk-src">
+    <thead><tr><th>หมวด</th><th>รายการ</th><th>ขนาด</th><th class="n">ราคา</th>
+      <th>หน่วย</th><th>ผู้ขาย / แหล่ง</th><th>หมายเหตุ</th></tr></thead>
     <tbody></tbody></table></div>
 
-  <div class="note"><b>ข้อจำกัดของการเทียบนี้</b> — ของในแบบเป็นงานสั่งปั้นชิ้นเดียวตามแบบเฉพาะ
-    (ไดโนเสาร์สายพันธุ์ที่พบในไทย ลายบ้านเชียง) ส่วนของในตลาดเป็นงานหล่อจากแม่พิมพ์เดิมซ้ำได้
-    งานสั่งปั้นย่อมแพงกว่าโดยธรรมชาติ · ราคาในแบบอยู่ในช่องค่าวัสดุ ไม่มีค่าแรงแยก
-    จึงน่าจะเป็นราคาเหมารวมออกแบบ โครงเหล็ก ขนส่ง ติดตั้งและรับประกัน ขณะที่ราคาร้านค้าส่วนใหญ่ยังไม่รวมขนส่งและติดตั้ง
-    · ราคาในแบบยังไม่คูณ Factor F 1.1608 · ประกาศบางรายการลงไว้หลายปีแล้ว ราคาปัจจุบันอาจเปลี่ยนไป
-    · ตัวเลขทั้งสองฝั่งจึงไม่ใช่ของเทียบเท่ากันตรง ๆ แต่พอบอกระดับความต่างได้</div>
+  <div class="note"><b>ข้อจำกัดของการเทียบนี้</b> — หลายรายการไม่ใช่ของอย่างเดียวกันเป๊ะ
+    งานปั้นในแบบเป็นงานสั่งทำชิ้นเดียวตามแบบเฉพาะ ส่วนของในตลาดหล่อจากแม่พิมพ์เดิมซ้ำได้
+    · ราคาในแบบหลายรายการระบุว่ารวมติดตั้งแล้ว ขณะที่ราคาร้านค้าและราคาบัญชีราชการมักเป็นค่าวัสดุอย่างเดียว
+    ช่องว่างจริงจึงแคบกว่าตัวเลขในตาราง · ราคาในแบบทั้งหมดยังไม่คูณ Factor F 1.1608
+    · ประกาศขายบางรายการลงไว้หลายปีแล้ว · ตัวเลขเหล่านี้บอก<b>ระดับ</b>ความต่าง ไม่ใช่ข้อสรุปว่าแพงเกินจริง
+    การสรุปต้องดูแบบรูปและเงื่อนไขสัญญาประกอบ</div>
 </section>
 
 <section id="s-dupes">
@@ -348,7 +353,7 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
 <script>
 const TABS = [
   ['s-overview','ภาพรวม'], ['s-cats','หมวดงาน'], ['s-plants','พรรณไม้'], ['s-items','ค้นรายการ'],
-  ['s-stucco','ปูนปั้น'],
+  ['s-market','เทียบราคาตลาด'],
   ['s-dupes','ราคาไม่ตรงกัน'], ['s-cmp','เทียบราคากลาง'], ['s-method','วิธีทำ']
 ];
 const BOOKS = {v1:'ผนวก 3.1 เล่ม 1', v2:'ผนวก 3.1 เล่ม 2', v3:'ผนวก 3.2 จัดสวน'};
@@ -877,66 +882,114 @@ function chartDist(){
   box.append(g);
 }
 
-/* ---- stucco work vs what the same thing costs in the shops ----
-   Every market figure below was read off the seller's own page on 2 Dec 2026.
-   csv/market_stucco.csv carries the same rows with their URLs. */
+/* ---- what the documented rates cost in the open market ----
+   Every market figure was read off the seller's own page on 2 Dec 2026, or
+   taken from the government's own 2568 price book. csv/market_prices.csv
+   carries the same rows with their URLs. Nothing here is an estimate. */
 const MARKET=[
- {g:'ไดโนเสาร์',n:'รับปั้นไดโนเสาร์ (สั่งทำ)',sz:'ขึ้นกับขนาดชิ้นงาน',p:15000,u:'ตัว',
+ // --- stucco and sculpture ---
+ {c:'ปูนปั้น',n:'รับปั้นไดโนเสาร์ (สั่งทำ)',sz:'ขึ้นกับขนาดชิ้นงาน',p:15000,u:'ตัว',
   s:'อนุชาบล็อกประสาน นครราชสีมา',src:'nanagarden',url:'https://www.nanagarden.com/product/304178',
   note:'ประกาศแก้ไขล่าสุด 6 พ.ย. 2563'},
- {g:'รูปคน/เทพ',n:'ท้าวเวสสุวรรณ งานหล่อปูนปั้น',sz:'สูง 2.40 ม.',p:24000,u:'องค์',
+ {c:'ปูนปั้น',n:'ท้าวเวสสุวรรณ งานหล่อปูนปั้น',sz:'สูง 2.40 ม.',p:24000,u:'องค์',
   s:'อนุชาบล็อกประสาน นครราชสีมา',src:'nanagarden',url:'https://www.nanagarden.com/product/365057',
   note:'สั่งทำสีได้ ยังไม่รวมค่าขนส่ง'},
- {g:'รูปคน/เทพ',n:'ท้าวเวสสุวรรณนั่งบัลลังก์ประทานพร',sz:'สูง 3.50 ม.',p:150000,u:'องค์',
+ {c:'ปูนปั้น',n:'ท้าวเวสสุวรรณนั่งบัลลังก์ประทานพร',sz:'สูง 3.50 ม.',p:150000,u:'องค์',
   s:'ยักษ์เทพ กรุ๊ป นครราชสีมา',src:'nanagarden',url:'https://www.nanagarden.com/product/382081',
   note:'ค่าขนส่งคิดต่างหาก'},
- {g:'รูปคน/เทพ',n:'รูปปั้นพญานาคราชศรีสุทโธ',sz:'สูง 2.80 ม.',p:85000,u:'องค์',
+ {c:'ปูนปั้น',n:'รูปปั้นพญานาคราชศรีสุทโธ',sz:'สูง 2.80 ม.',p:85000,u:'องค์',
   s:'คีราห์ศิลป์ นครราชสีมา',src:'nanagarden',url:'https://www.nanagarden.com/product/324182',
   note:'คู่ละ 165,000 บาท ไม่รวมติดตั้งและขนส่ง'},
- {g:'สัตว์ใหญ่',n:'ช้างปูนปั้นขนาดเท่าจริง',sz:'สูง 2.60 ยาว 3.30 ม.',p:100000,u:'เชือก',
+ {c:'ปูนปั้น',n:'ช้างปูนปั้นขนาดเท่าจริง',sz:'สูง 2.60 ยาว 3.30 ม.',p:100000,u:'เชือก',
   s:'โรงปั้นหล่อฅนศิลป์ นครศรีธรรมราช',src:'nanagarden',url:'https://www.nanagarden.com/product/349337',
   note:'คู่ละ 185,000 บาท'},
- {g:'สัตว์ใหญ่',n:'ช้างมงคล',sz:'สูง 3.00 ม.',p:185000,u:'เชือก',
+ {c:'ปูนปั้น',n:'ช้างมงคล',sz:'สูง 3.00 ม.',p:185000,u:'เชือก',
   s:'ร้านดินไทย นครราชสีมา',src:'nanagarden',url:'https://www.nanagarden.com/product/275927',
   note:'ประกาศไม่ระบุวัสดุชัดเจน'},
- {g:'สัตว์ใหญ่',n:'ประติมากรรมหัวช้าง',sz:'ไม่ระบุ',p:25000,u:'ตัว',
+ {c:'ปูนปั้น',n:'ประติมากรรมหัวช้าง',sz:'ไม่ระบุ',p:25000,u:'ตัว',
   s:'ร้าน สศิลป์ กำแพงเพชร',src:'nanagarden',url:'https://www.nanagarden.com/product/270160',note:''},
- {g:'สัตว์ใหญ่',n:'หัวช้างไฟเบอร์กลาส',sz:'150x100 ซม.',p:11900,u:'ชิ้น',
-  s:'อาร์เจนโต้ กรุงเทพฯ',src:'nanagarden',url:'https://www.nanagarden.com/product/297534',
-  note:'เปลี่ยนสีเพิ่ม 3,000 บาท'},
- {g:'สัตว์เล็ก-กลาง',n:'ยีราฟปูนปั้น เล็ก',sz:'สูงถึงหลัง 0.32 ม.',p:550,u:'ตัว',
+ {c:'ปูนปั้น',n:'ยีราฟปูนปั้น ใหญ่',sz:'สูงถึงหลัง 0.80 ม.',p:3500,u:'ตัว',
   s:'ทรัพย์นำโชค นนทบุรี',src:'nanagarden',url:'https://www.nanagarden.com/product/299599',
-  note:'ประกาศระบุปรับราคา 10 ม.ค. 2562'},
- {g:'สัตว์เล็ก-กลาง',n:'ยีราฟปูนปั้น กลาง',sz:'สูงถึงหลัง 0.40 ม.',p:850,u:'ตัว',
-  s:'ทรัพย์นำโชค นนทบุรี',src:'nanagarden',url:'https://www.nanagarden.com/product/299599',note:''},
- {g:'สัตว์เล็ก-กลาง',n:'ยีราฟปูนปั้น กลาง 2',sz:'สูงถึงหลัง 0.57 ม.',p:2500,u:'ตัว',
-  s:'ทรัพย์นำโชค นนทบุรี',src:'nanagarden',url:'https://www.nanagarden.com/product/299599',note:''},
- {g:'สัตว์เล็ก-กลาง',n:'ยีราฟปูนปั้น ใหญ่',sz:'สูงถึงหลัง 0.80 ม.',p:3500,u:'ตัว',
-  s:'ทรัพย์นำโชค นนทบุรี',src:'nanagarden',url:'https://www.nanagarden.com/product/299599',note:''},
- {g:'สัตว์เล็ก-กลาง',n:'นกยูงปูนปั้น รุ่น PC01-PC06',sz:'สูง 1.70 ม.',p:6990,u:'ตัว',
+  note:'เล็ก 0.32 ม. 550 บาท · กลาง 0.40 ม. 850 บาท · 0.57 ม. 2,500 บาท · ประกาศปรับราคา 10 ม.ค. 2562'},
+ {c:'ปูนปั้น',n:'นกยูงปูนปั้น รุ่น PC01-PC06',sz:'สูง 1.70 ม.',p:6990,u:'ตัว',
   s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',
   note:'ราคาเท่ากันทั้ง 6 รุ่น'},
- {g:'สัตว์เล็ก-กลาง',n:'ลูกช้างปูนปั้น 1 ชุด 3 ตัว',sz:'ไม่ระบุ',p:3900,u:'ชุด',
-  s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',note:''},
- {g:'รูปคนขนาดเล็ก',n:'เณรน้อยปูนปั้น',sz:'สูง 1.20 ม.',p:4500,u:'ตัว',
+ {c:'ปูนปั้น',n:'เณรน้อยปูนปั้น',sz:'สูง 1.20 ม.',p:4500,u:'ตัว',
   s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',note:'SKU-00457'},
- {g:'รูปคนขนาดเล็ก',n:'ตุ๊กตาสวัสดี (1 คู่)',sz:'สูง 1.20 ม.',p:6900,u:'คู่',
+ {c:'ปูนปั้น',n:'ตุ๊กตาสวัสดี (1 คู่)',sz:'สูง 1.20 ม.',p:6900,u:'คู่',
   s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',
   note:'SKU-00463 ถึง 00466 ราคาเท่ากัน'},
- {g:'รูปคนขนาดเล็ก',n:'ตุ๊กตาเด็กนั่งปูนปั้น',sz:'สูง 1.30 ม.',p:3900,u:'ตัว',
-  s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',note:'SKU-00469'},
- {g:'รูปคนขนาดเล็ก',n:'แม่มดน้อยฟักทองปูนปั้น',sz:'สูง 1.40 ม.',p:5900,u:'ตัว',
-  s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/category/16',note:'SKU-00468'},
- {g:'กระถาง',n:'กระถางปูนใบใหญ่',sz:'80x80 ซม.',p:3500,u:'ใบ',
+ {c:'ปูนปั้น',n:'กระถางปูนใบใหญ่',sz:'80x80 ซม.',p:3500,u:'ใบ',
   s:'มนตรีศิลป์',src:'montridesign',url:'https://www.montridesign.com/product/1072/',
   note:'ลงขาย 31 มี.ค. 2567'},
- {g:'บัวปูนปั้น',n:'ปูนปั้นครอบหลังคาตะเฆ่สัน (รหัส B1043)',sz:'-',p:580,u:'เมตร',
-  s:'บัญชีราคามาตรฐานของราชการ ปีงบประมาณ 2568 หน้า 24',src:'บัญชีราคามาตรฐาน',
+ {c:'ปูนปั้น',n:'ปูนปั้นครอบหลังคาตะเฆ่สัน (รหัส B1043)',sz:'-',p:580,u:'เมตร',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 24',src:'บัญชีราชการ',
   url:'csv/std_price_2568.csv',note:'ราคารวมค่าแรงแล้ว เป็นรายการปูนปั้นรายการเดียวในบัญชีทั้งเล่ม'},
+
+ // --- plants ---
+ {c:'พรรณไม้',n:'สนใบพายนำเข้าจากญี่ปุ่น ลำต้นใหญ่',sz:'สูง 4.00 ม.',p:650000,u:'ต้น',
+  s:'สวนมิ่งไม้มงคล กรุงเทพฯ',src:'nanagarden',url:'https://www.nanagarden.com/product/354688',
+  note:'หน่วยที่หน้าประกาศพิมพ์ไว้คือ /บาท ไม่ใช่ /ต้น'},
+ {c:'พรรณไม้',n:'ต้นสนใบพายทรง S',sz:'สูง 2.00 ม.',p:12000,u:'ต้น',
+  s:'หจก. แกรนด์การ์เด้น พลัส ปทุมธานี',src:'nanagarden',
+  url:'https://www.nanagarden.com/product/378751',note:''},
+ {c:'พรรณไม้',n:'สนใบพาย',sz:'สูง 2.00 ม.',p:700,u:'ต้น',
+  s:'สวนป้าแตง คลอง 15 นครนายก',src:'nanagarden',url:'https://www.nanagarden.com/product/367475',
+  note:'ไม้ปลูกถุง ไม่ใช่ไม้ล้อมทรงจัด'},
+ {c:'พรรณไม้',n:'ปาล์มหางกระรอก (ฟอกเทล)',sz:'ประกาศไม่ระบุความสูง',p:4000,u:'ต้น',
+  s:'สวนป้าแตง คลอง 15 นครนายก',src:'nanagarden',url:'https://www.nanagarden.com/product/375408',
+  note:'ไม่ระบุขนาด จึงเทียบกับไม้ 6-7 ม. ตรง ๆ ไม่ได้'},
+ {c:'พรรณไม้',n:'ปรงเขาชะเมา อายุ 8 ปี',sz:'ประกาศระบุอายุ ไม่ระบุความสูง',p:15000,u:'ต้น',
+  s:'nanagarden',src:'nanagarden',url:'https://www.nanagarden.com/product/101588',
+  note:'ปรงไดอูน อายุ 25 ปี 25,000 บาท'},
+ {c:'พรรณไม้',n:'หญ้านวลน้อย',sz:'แผ่นหญ้า',p:45,u:'ตร.ม.',
+  s:'nanagarden ผู้ขายรายหนึ่ง',src:'nanagarden',url:'https://www.nanagarden.com/product/218139',
+  note:'ช่วงราคาที่พบ 11-45 บาท/ตร.ม. (อีกราย 11 บาท สินค้า 310779) ยังไม่รวมค่าปู'},
+
+ // --- synthetic rubber flooring ---
+ {c:'พื้นยางสังเคราะห์',n:'แผ่นยาง SBR หนา 20 มม. (เฉพาะวัสดุ)',sz:'หนา 20 มม.',p:760,u:'ตร.ม.',
+  s:'CCT Group',src:'cctgroup',url:'https://www.cctgroup.co.th/playgroud-tiles-price-and-installation/',
+  note:'ตารางลงวันที่ ส.ค. 2567 · ค่าปูติดตั้งแยก 100-150 บาท/ตร.ม. · อีกหน้าของร้านเดียวกันระบุ 890 บาท'},
+ {c:'พื้นยางสังเคราะห์',n:'พื้นยาง EPDM หนา 20 มม. (โปรโมชัน เริ่มต้น)',sz:'หนา 20 มม.',p:1990,u:'ตร.ม.',
+  s:'ปันปัน Playground',src:'punpunplayground',
+  url:'https://www.punpunplayground.com/17083995/safety-floor',
+  note:'เป็นราคาเริ่มต้นในโปรโมชัน ระบุว่ามีบริการออกแบบติดตั้ง'},
+ {c:'พื้นยางสังเคราะห์',n:'พื้นยาง EPDM ไร้รอยต่อ (เริ่มต้น)',sz:'10 หรือ 20 มม.',p:1690,u:'ตร.ม.',
+  s:'Playlation',src:'playlation',url:'https://playlation.com/epdm-flooring-2/',
+  note:'ราคาเริ่มต้น งานขั้นต่ำ 35 ตร.ม. ไม่ผูกราคากับความหนา'},
+
+ // --- electrical ---
+ {c:'งานไฟฟ้า',n:'สายไฟ BCC CV 1x240 ตร.มม.',sz:'1x240 ตร.มม.',p:1630,u:'เมตร',
+  s:'ไทวัสดุ (ราคาปลีกหน้าร้าน)',src:'thaiwatsadu',
+  url:'https://www.thaiwatsadu.com/th/product/BCC-%E0%B8%AA%E0%B8%B2%E0%B8%A2%E0%B9%84%E0%B8%9F-%E0%B8%A3%E0%B8%B8%E0%B9%88%E0%B8%99-CV-1x240-SQMM-%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94-1-%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3-60304067',
+  note:'ราคาปลีก ร้านอื่นในผลค้นหาอยู่ที่ 1,053-1,745 บาท/เมตร'},
+ {c:'งานไฟฟ้า',n:'เสาไฟถนนเทเปอร์ 6 ม. กิ่งเดี่ยว + ตอม่อ + แท่งกราวด์',sz:'สูง 6 ม.',p:10110,u:'ชุด',
+  s:'W.L. Lighting',src:'wllighting',
+  url:'https://www.wllighting.net/2026/09/11/street-light-pole-price-list/',
+  note:'เสา 6,800 + ตอม่อ 2,750 + แท่งกราวด์ 560 · ยังไม่รวมโคมไฟและค่าติดตั้ง'},
+ {c:'งานไฟฟ้า',n:'โคมไฟถนน LED 50 W พร้อมขายึด',sz:'50 W',p:1570,u:'ชุด',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 64',src:'บัญชีราชการ',
+  url:'csv/std_price_2568.csv',note:'วัสดุ 1,390 + ค่าแรง 180'},
+
+ // --- drainage ---
+ {c:'ท่อระบายน้ำ',n:'ท่อระบายน้ำ คสล. ปากลิ้นราง Ø 60 ซม.',sz:'Ø 60 ซม.',p:787,u:'ท่อน',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 57',src:'บัญชีราชการ',
+  url:'csv/std_price_2568.csv',note:'ราคาวัสดุอย่างเดียว ไม่รวมขุด วาง และกลบ'},
+ {c:'ท่อระบายน้ำ',n:'ท่อระบายน้ำ คสล. ปากลิ้นราง Ø 1.20 ม.',sz:'Ø 1.20 ม.',p:3532,u:'ท่อน',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 57',src:'บัญชีราชการ',
+  url:'csv/std_price_2568.csv',note:'ราคาวัสดุอย่างเดียว'},
+
+ // --- earthwork ---
+ {c:'งานดินและทราย',n:'ทรายถม',sz:'-',p:509,u:'ลบ.ม.',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 5',src:'บัญชีราชการ',
+  url:'csv/std_price_2568.csv',note:'วัสดุ 410 + ค่าแรง 99 · ทรายหยาบวัสดุอย่างเดียว 508'},
+ {c:'งานดินและทราย',n:'ดินลูกรัง ถมบดอัด',sz:'-',p:482,u:'ลบ.ม.',
+  s:'บัญชีราคามาตรฐานของราชการ 2568 หน้า 5',src:'บัญชีราชการ',
+  url:'csv/std_price_2568.csv',note:'วัสดุ 383 + ค่าแรง 99'},
 ];
 const MK = n => MARKET.find(m=>m.n===n);
 
-// the section runs from its own heading down to the next one
+/* ---------- the stucco section, read straight out of the data ---------- */
 function stuccoRows(){
   const pool=D.items.filter(r=>r.b==='v3' && r.p>=104 && r.p<=106);
   const a=pool.findIndex(r=>/ประติมากรรมปูนปั้น/.test(r.d||''));
@@ -945,7 +998,6 @@ function stuccoRows(){
   if(b<0) b=pool.length;
   return pool.slice(a+1,b).filter(r=>r.mr>0 && r.q>0 && !r.roll);
 }
-
 function stuccoTiers(){
   const by={};
   stuccoRows().forEach(r=>{
@@ -961,41 +1013,94 @@ function stuccoTiers(){
   return Object.values(by).sort((x,y)=>y.rate-x.rate);
 }
 
-// the decorative moulding that is priced by the metre, in the main pavilion
-function mouldRate(){
-  const r=D.items.find(x=>x.b==='v1' && x.p===159 && /บัวปูนปั้นตกแต่งหลังคา/.test(x.d||''));
-  return r ? (r.mr||0)+(r.lr||0) : null;
+/* every documented rate below is looked up in the data, never typed in here */
+function boqRate(book,page,rx,withLab){
+  const r=D.items.find(x=>x.b===book && x.p===page && rx.test(x.d||'') && x.mr);
+  if(!r) return null;
+  return withLab ? (r.mr||0)+(r.lr||0) : (r.mr||0);
 }
 
-function stuccoPairs(){
+function pairs(){
   const t={}; stuccoTiers().forEach(x=>t[Math.round(x.rate)]=x);
   const rng=x=>(x&&x.lo!==null)?' สูง '+(x.lo===x.hi?x.lo.toFixed(2)
         :x.lo.toFixed(2)+'-'+x.hi.toFixed(2))+' ม.':'';
+  const R=(k)=>t[k]&&t[k].rate;
   const out=[
-    {b:'ไดโนเสาร์ตัวใหญ่สุด'+rng(t[399821]), br:t[399821]&&t[399821].rate, m:MK('ช้างมงคล')},
-    {b:'ไดโนเสาร์'+rng(t[199910]), br:t[199910]&&t[199910].rate, m:MK('รับปั้นไดโนเสาร์ (สั่งทำ)')},
-    {b:'ไดโนเสาร์'+rng(t[59973]), br:t[59973]&&t[59973].rate, m:MK('รับปั้นไดโนเสาร์ (สั่งทำ)')},
-    {b:'ปูนปั้นผลไม้'+rng(t[79964]), br:t[79964]&&t[79964].rate, m:MK('ท้าวเวสสุวรรณ งานหล่อปูนปั้น')},
-    {b:'สัตว์ปูนปั้น'+rng(t[44980]), br:t[44980]&&t[44980].rate, m:MK('นกยูงปูนปั้น รุ่น PC01-PC06')},
-    {b:'กระถางปูนปั้น ปากกว้าง 1.20 ม.', br:t[7497]&&t[7497].rate, m:MK('กระถางปูนใบใหญ่')},
-    {b:'บัวปูนปั้นตกแต่งหลังคา (วัสดุ+แรง ต่อเมตร)', br:mouldRate(),
-     m:MK('ปูนปั้นครอบหลังคาตะเฆ่สัน (รหัส B1043)')},
-  ].filter(x=>x.br && x.m);
-  out.forEach(x=>x.ratio=x.br/x.m.p);
+   {c:'ปูนปั้น',b:'ไดโนเสาร์ตัวใหญ่สุด'+rng(t[399821]),r:R(399821),
+    m:MK('ช้างมงคล')},
+   {c:'ปูนปั้น',b:'ไดโนเสาร์'+rng(t[199910]),r:R(199910),m:MK('รับปั้นไดโนเสาร์ (สั่งทำ)')},
+   {c:'ปูนปั้น',b:'ไดโนเสาร์'+rng(t[59973]),r:R(59973),m:MK('รับปั้นไดโนเสาร์ (สั่งทำ)')},
+   {c:'ปูนปั้น',b:'ปูนปั้นผลไม้'+rng(t[79964]),r:R(79964),m:MK('ท้าวเวสสุวรรณ งานหล่อปูนปั้น')},
+   {c:'ปูนปั้น',b:'สัตว์ปูนปั้น'+rng(t[44980]),r:R(44980),m:MK('นกยูงปูนปั้น รุ่น PC01-PC06')},
+   {c:'ปูนปั้น',b:'กระถางปูนปั้น ปากกว้าง 1.20 ม.',r:R(7497),m:MK('กระถางปูนใบใหญ่')},
+   {c:'ปูนปั้น',b:'บัวปูนปั้นตกแต่งหลังคา (วัสดุ+แรง ต่อเมตร)',
+    r:boqRate('v1',159,/บัวปูนปั้นตกแต่งหลังคา/,true),
+    m:MK('ปูนปั้นครอบหลังคาตะเฆ่สัน (รหัส B1043)')},
+
+   {c:'พรรณไม้',b:'สนใบพาย ทรงเก๋งจีน Ø 6-8 นิ้ว สูง 3-6 ม.',
+    r:boqRate('v3',53,/สนใบพาย ทรงเก๋งจีน Ø 6/),m:MK('สนใบพายนำเข้าจากญี่ปุ่น ลำต้นใหญ่'),weak:1,
+    note:'ไม้ล้อมทรงจัดขนาดนี้ในตลาดก็ราคาหลักแสนเช่นกัน ราคาในแบบต่ำกว่าประกาศที่พบ'},
+   {c:'พรรณไม้',b:'สนใบพาย ทรงเก๋งจีน Ø 3 นิ้ว สูง 1.50-2.00 ม.',
+    r:boqRate('v3',53,/สนใบพาย ทรงเก๋งจีน Ø 3/),m:MK('ต้นสนใบพายทรง S'),
+    note:'ขนาดใกล้เคียงกันที่สุดในชุดนี้ ทั้งสองฝั่งเป็นไม้ทรงจัดสูงราว 2 ม.'},
+   {c:'พรรณไม้',b:'ปาล์มหางกระรอกลูกผสม สูง 6-7 ม.',
+    r:boqRate('v3',51,/ปาล์มหางกระรอกลูกผสม/),m:MK('ปาล์มหางกระรอก (ฟอกเทล)'),weak:1,
+    note:'ประกาศในตลาดไม่ระบุขนาด เทียบได้แค่คร่าว ๆ'},
+   {c:'พรรณไม้',b:'ปรงออสเตรเลีย Macrozamia moorei สูง 2.00-2.50 ม.',
+    r:boqRate('v3',62,/ปรงออสเตรเลีย/),m:MK('ปรงเขาชะเมา อายุ 8 ปี'),weak:1,
+    note:'ประกาศในตลาดระบุอายุ ไม่ระบุความสูง'},
+   {c:'พรรณไม้',b:'หญ้านวลน้อย',r:boqRate('v3',103,/หญ้านวลน้อย/),m:MK('หญ้านวลน้อย'),
+    note:'ช่วงราคาตลาดที่พบ 11-45 บาท/ตร.ม. ราคาในแบบอยู่ในช่วงนี้'},
+
+   {c:'พื้นยางสังเคราะห์',b:'พื้นยางสังเคราะห์ หนา 20 มม.',
+    r:boqRate('v3',107,/พื้นยางสังเคราะห์/),m:MK('พื้นยาง EPDM หนา 20 มม. (โปรโมชัน เริ่มต้น)'),
+    note:'ถ้าเทียบกับแผ่น SBR 20 มม. 760 บาท บวกค่าปู 150 บาท จะต่างราว 4.9 เท่า'},
+
+   {c:'งานไฟฟ้า',b:'สายไฟ 240 มม² (LV ROUTING)',r:boqRate('v1',27,/^- 240 มม2/),
+    m:MK('สายไฟ BCC CV 1x240 ตร.มม.'),note:'ราคาในแบบต่ำกว่าราคาปลีกหน้าร้าน'},
+   {c:'งานไฟฟ้า',b:'โคมไฟถนน สูง 6 ม. (งานแท่นรับเสาไฟ)',r:boqRate('v2',183,/โคมไฟถนน สูง 6 ม/),
+    m:MK('เสาไฟถนนเทเปอร์ 6 ม. กิ่งเดี่ยว + ตอม่อ + แท่งกราวด์'),
+    note:'ราคาตลาดยังไม่รวมโคมไฟและค่าติดตั้ง ส่วนราคาในแบบรวมแล้ว ช่องว่างจริงจึงแคบกว่านี้'},
+
+   {c:'ท่อระบายน้ำ',b:'ท่อ RCP ชั้น 3 Ø 600 มม. (รวมติดตั้ง)',r:boqRate('v1',63,/^- 600 MM/),
+    m:MK('ท่อระบายน้ำ คสล. ปากลิ้นราง Ø 60 ซม.'),
+    note:'ราคาในแบบรวมติดตั้ง ราคาบัญชีเป็นค่าวัสดุอย่างเดียว และเป็นท่อคนละชั้นคุณภาพ'},
+   {c:'ท่อระบายน้ำ',b:'ท่อ คสล. Ø 1.20 ม. (รวมค่าแรง)',r:boqRate('v1',23,/ท่อ คสล\. ยาว Dai/),
+    m:MK('ท่อระบายน้ำ คสล. ปากลิ้นราง Ø 1.20 ม.'),note:'ราคาบัญชีเป็นค่าวัสดุอย่างเดียว'},
+
+   {c:'งานดินและทราย',b:'ทรายปรับระดับทับหน้า',r:boqRate('v3',3,/ทรายปรับระดับทับหน้า/),
+    m:MK('ทรายถม')},
+   {c:'งานดินและทราย',b:'ลูกรัง (หนา 0.20 ม.) + บดอัด 95%',r:boqRate('v1',61,/ลูกรัง \(หนา/),
+    m:MK('ดินลูกรัง ถมบดอัด')},
+  ].filter(x=>x.r && x.m);
+  out.forEach(x=>x.ratio=x.r/x.m.p);
   return out;
 }
 
-function stucco(){
+function market(){
   const tiers=stuccoTiers();
-  const total=tiers.reduce((s,t)=>s+t.sum,0);
-  const pieces=tiers.reduce((s,t)=>s+t.n,0);
+  const ps=pairs();
+  const over=ps.filter(x=>x.ratio>=2).length, under=ps.filter(x=>x.ratio<=1).length;
 
-  document.getElementById('st-key').innerHTML =
-    'หมวดนี้รวม <b>'+fmt0(total)+' บาท</b> สำหรับงานปูนปั้น '+fmt0(pieces)+' ชิ้น · '+
-    'บัญชีราคามาตรฐานของราชการปี 2568 มีรายการปูนปั้นอยู่ <b>รายการเดียวทั้งเล่ม</b> '+
-    '(ปูนปั้นครอบหลังคาตะเฆ่สัน 580 บาท/เมตร) จึงไม่มีราคาราชการให้เทียบงานประติมากรรมได้เลย '+
-    'และ <b>ทุกราคาในหมวดนี้เป็นเลขกลม</b> เช่น 400,000 / 200,000 / 80,000 / 45,000 บาท '+
-    'คูณด้วยตัวปรับ 0.9995 ที่ใช้ทั้งเล่ม ไม่ได้ถอดมาจากปริมาณวัสดุและค่าแรง';
+  document.getElementById('mk-key').innerHTML =
+    'เทียบได้ <b>'+ps.length+' รายการ</b> ใน '+new Set(ps.map(x=>x.c)).size+' หมวด · '+
+    '<b>'+over+' รายการ</b> ราคาในแบบสูงกว่าของที่หาซื้อได้ตั้งแต่ 2 เท่าขึ้นไป และ '+
+    '<b>'+under+' รายการ</b> ราคาในแบบ<b>ต่ำกว่าหรือเท่ากับ</b>ราคาตลาด '+
+    'ทุกตัวเลขฝั่งแบบอ่านจากไฟล์ข้อมูลโดยตรง ไม่ได้พิมพ์ลงมาเอง';
+
+  const tc=document.querySelector('#t-mk-cmp tbody'); tc.textContent='';
+  ps.slice().sort((a,b)=>b.ratio-a.ratio).forEach(x=>{
+    const cl = x.ratio>=2 ? 'up' : (x.ratio<=1 ? 'down' : '');
+    tc.append(el('tr',{},
+      el('td',{class:'small'}, x.c),
+      el('td',{}, x.b),
+      el('td',{class:'n num'}, fmt(x.r)),
+      el('td',{}, el('a',{href:x.m.url,target:'_blank',rel:'noopener'},
+        x.m.n + (x.m.sz && x.m.sz!=='-' ? ' ('+x.m.sz+')' : ''))),
+      el('td',{class:'n num'}, fmt(x.m.p)+' /'+x.m.u),
+      el('td',{class:'n num '+cl}, x.ratio.toFixed(1)+' เท่า'),
+      el('td',{class:'small muted'}, x.note||'')));
+  });
 
   const tb=document.querySelector('#t-st-boq tbody'); tb.textContent='';
   tiers.forEach(t=>{
@@ -1007,67 +1112,62 @@ function stucco(){
       el('td',{class:'n num'}, fmt0(t.n)),
       el('td',{class:'n num'}, fmt(t.sum))));
   });
+  document.getElementById('st-sum').textContent =
+    'รวมทั้งหมวด ' + fmt0(tiers.reduce((s,t)=>s+t.sum,0)) + ' บาท · ' +
+    fmt0(tiers.reduce((s,t)=>s+t.n,0)) + ' ชิ้น';
 
-  const tc=document.querySelector('#t-st-cmp tbody'); tc.textContent='';
-  stuccoPairs().forEach(x=>{
-    tc.append(el('tr',{},
-      el('td',{}, x.b),
-      el('td',{class:'n num'}, fmt(x.br)),
-      el('td',{}, el('a',{href:x.m.url,target:'_blank',rel:'noopener'},
-        x.m.n + (x.m.sz && x.m.sz!=='-' ? ' ('+x.m.sz+')' : ''))),
-      el('td',{class:'n num'}, fmt(x.m.p)),
-      el('td',{class:'n num up'}, x.ratio.toFixed(1)+' เท่า')));
-  });
-
-  const tm=document.querySelector('#t-st-mkt tbody'); tm.textContent='';
+  const tm=document.querySelector('#t-mk-src tbody'); tm.textContent='';
   MARKET.forEach(m=>{
     tm.append(el('tr',{},
+      el('td',{class:'small'}, m.c),
       el('td',{}, el('a',{href:m.url,target:'_blank',rel:'noopener'}, m.n)),
-      el('td',{}, m.sz),
+      el('td',{class:'small'}, m.sz),
       el('td',{class:'n num'}, fmt(m.p)),
       el('td',{}, m.u),
       el('td',{class:'small'}, m.s),
-      el('td',{class:'small'}, m.src + (m.note?' · '+m.note:''))));
+      el('td',{class:'small muted'}, m.note)));
   });
 }
 
-/* paired bars: what the document pays, against what a shop charges */
-function chartStucco(){
-  const box=document.getElementById('c-stucco'); if(!box || !D) return;
+/* paired bars, one row per comparison, sorted by how far apart they are */
+function chartMarket(){
+  const box=document.getElementById('c-market'); if(!box || !D) return;
   box.textContent='';
-  const pairs=stuccoPairs(); if(!pairs.length) return;
-  const W=widthOf('c-stucco'), labW=Math.min(250,Math.max(140,W*0.3));
-  const rowH=48, H=pairs.length*rowH+26;
+  const ps=pairs().slice().sort((a,b)=>b.ratio-a.ratio); if(!ps.length) return;
+  const W=widthOf('c-market'), labW=Math.min(270,Math.max(140,W*0.32));
+  const rowH=48, H=ps.length*rowH+26;
   const g=S('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',height:H,role:'img',
-    'aria-label':'เทียบราคาปูนปั้นในแบบกับราคาตลาด'});
+    'aria-label':'เทียบราคาในแบบกับราคาตลาด'});
   const barW=Math.max(60,W-labW-110);
-  pairs.forEach((x,i)=>{
+  ps.forEach((x,i)=>{
     const y=i*rowH+8;
+    const big=Math.max(x.r,x.m.p);
     g.append(S('text',{x:0,y:y+14,'font-size':11,fill:'var(--fg)'},
-      document.createTextNode(clip(x.b, Math.floor(labW/6.2)))));
-    const w2=Math.max(1.5, barW*(x.m.p/x.br));
-    g.append(S('rect',{x:labW,y:y+2,width:barW,height:13,rx:2,
+      document.createTextNode(clip(x.c+' · '+x.b+(x.weak?' (เทียบคร่าว ๆ)':''),
+        Math.floor(labW/6.2)))));
+    const w1=Math.max(1.5,barW*(x.r/big)), w2=Math.max(1.5,barW*(x.m.p/big));
+    g.append(S('rect',{x:labW,y:y+2,width:w1,height:13,rx:2,
       fill:'var(--accent)','fill-opacity':.75},
-      S('title',{},document.createTextNode('ราคาในแบบ ปร.4 — '+fmt(x.br)+' บาท'))));
+      S('title',{},document.createTextNode('ราคาในแบบ — '+fmt(x.r)+' บาท'))));
     g.append(S('rect',{x:labW,y:y+19,width:w2,height:13,rx:2,
       fill:'var(--fg)','fill-opacity':.33},
       S('title',{},document.createTextNode(x.m.n+' — '+fmt(x.m.p)+' บาท'))));
-    g.append(S('text',{x:labW+barW-6,y:y+13,'font-size':10.5,fill:'var(--bg)',
-      'text-anchor':'end','font-weight':'600'},
-      document.createTextNode(fmt0(x.br)+' บาท')));
+    g.append(S('text',{x:labW+w1+6,y:y+13,'font-size':10.5,fill:'var(--fg)'},
+      document.createTextNode(fmt0(x.r))));
     g.append(S('text',{x:labW+w2+6,y:y+30,'font-size':10.5,fill:'var(--muted)'},
-      document.createTextNode(fmt0(x.m.p)+'  ·  ต่าง '+x.ratio.toFixed(1)+' เท่า')));
+      document.createTextNode(fmt0(x.m.p)+'  ·  '+(x.ratio>=1?'สูงกว่า ':'ต่ำกว่า ')
+        +(x.ratio>=1?x.ratio:1/x.ratio).toFixed(1)+' เท่า')));
   });
   g.append(S('text',{x:labW,y:H-4,'font-size':10,fill:'var(--muted)'},
-    document.createTextNode('แถบบน = ราคาที่ตั้งไว้ในแบบ ปร.4 · แถบล่าง = ราคาร้านค้าที่เทียบได้')));
+    document.createTextNode('แถบบน = ราคาในแบบ ปร.4 · แถบล่าง = ราคาตลาดหรือบัญชีราชการ · แถบยาวเท่ากับตัวที่แพงกว่า')));
   box.append(g);
 }
 
-function drawCharts(){ chartTopCats(); chartTree(); chartDist(); chartStucco(); chartDiff(); chartSpread(); }
+function drawCharts(){ chartTopCats(); chartTree(); chartDist(); chartMarket(); chartDiff(); chartSpread(); }
 let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,200);});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
-  D=d; tabs(); overview(); cats(); plants(); items(); stucco(); dupes(); cmp(); drawCharts();
+  D=d; tabs(); overview(); cats(); plants(); items(); market(); dupes(); cmp(); drawCharts();
 }).catch(e=>{
   document.querySelector('main').prepend(
     el('div',{class:'note'},'โหลดข้อมูลไม่สำเร็จ: '+e.message));
