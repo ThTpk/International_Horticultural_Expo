@@ -200,6 +200,15 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
       <th>ของที่เทียบ</th><th class="n">ราคาตลาด</th><th class="n">ต่างกี่เท่า</th><th>หมายเหตุ</th></tr></thead>
     <tbody></tbody></table></div>
 
+  <h3>รายการที่ไม่มีข้อมูลราคาตลาดเทียบเคียง</h3>
+  <p class="muted small">ค้นหาแล้วไม่พบของที่เทียบกันได้ จึงไม่ใส่ตัวเลขเดาลงไป
+    รายการเหล่านี้ <b>ไม่มีข้อมูลราคาตลาดเทียบเคียง</b> และไม่มีในบัญชีราคามาตรฐานของราชการด้วย</p>
+  <div class="tblbox"><table id="t-mk-none">
+    <thead><tr><th>หมวด</th><th>รายการ</th><th>ที่มา</th><th class="n">จำนวน</th>
+      <th class="n">ราคา/หน่วย</th><th class="n">รวมเป็นเงิน</th><th>เหตุผลที่เทียบไม่ได้</th></tr></thead>
+    <tbody></tbody></table></div>
+  <p class="muted small" id="mk-none-sum"></p>
+
   <h3>งานประติมากรรมปูนปั้น แยกตามราคาต่อชิ้น</h3>
   <p class="muted small" id="st-sum"></p>
   <p class="muted small">ราคาเดียวครอบคลุมหลายขนาดในกลุ่มเดียวกัน และทุกราคาเป็นเลขกลม
@@ -1086,7 +1095,9 @@ function market(){
     'เทียบได้ <b>'+ps.length+' รายการ</b> ใน '+new Set(ps.map(x=>x.c)).size+' หมวด · '+
     '<b>'+over+' รายการ</b> ราคาในแบบสูงกว่าของที่หาซื้อได้ตั้งแต่ 2 เท่าขึ้นไป และ '+
     '<b>'+under+' รายการ</b> ราคาในแบบ<b>ต่ำกว่าหรือเท่ากับ</b>ราคาตลาด '+
-    'ทุกตัวเลขฝั่งแบบอ่านจากไฟล์ข้อมูลโดยตรง ไม่ได้พิมพ์ลงมาเอง';
+    'ทุกตัวเลขฝั่งแบบอ่านจากไฟล์ข้อมูลโดยตรง ไม่ได้พิมพ์ลงมาเอง · ' +
+    'อีก <b>' + NOCOMP.length + ' รายการ</b> ค้นแล้วไม่พบของเทียบ จึงระบุไว้ว่า' +
+    '<b>ไม่มีข้อมูลราคาตลาดเทียบเคียง</b> แทนการเดาตัวเลข';
 
   const tc=document.querySelector('#t-mk-cmp tbody'); tc.textContent='';
   ps.slice().sort((a,b)=>b.ratio-a.ratio).forEach(x=>{
@@ -1116,6 +1127,10 @@ function market(){
     'รวมทั้งหมวด ' + fmt0(tiers.reduce((s,t)=>s+t.sum,0)) + ' บาท · ' +
     fmt0(tiers.reduce((s,t)=>s+t.n,0)) + ' ชิ้น';
 
+  const none=nocomp();
+  document.getElementById('mk-none-sum').textContent =
+    'รวม ' + fmt0(none) + ' บาท ที่ยังไม่มีราคาอ้างอิงใด ๆ มาเทียบได้';
+
   const tm=document.querySelector('#t-mk-src tbody'); tm.textContent='';
   MARKET.forEach(m=>{
     tm.append(el('tr',{},
@@ -1127,6 +1142,48 @@ function market(){
       el('td',{class:'small'}, m.s),
       el('td',{class:'small muted'}, m.note)));
   });
+}
+
+/* Items we looked for a market price for and did not find one. They are
+   listed, not quietly dropped: an unpriced line is a finding of its own. */
+const NOCOMP=[
+ {c:'งานน้ำตกประดับสวน',b:'v3',p:107,rx:/น้ำตกแบบที่1/,
+  why:'งานออกแบบเฉพาะจุด ไม่มีสินค้าสำเร็จรูปในตลาดให้เทียบ ราคาขึ้นกับแบบ ระบบน้ำ และหินที่ใช้'},
+ {c:'งานน้ำตกประดับสวน',b:'v3',p:107,rx:/น้ำตกแบบที่2/,
+  why:'เหตุผลเดียวกับแบบที่ 1'},
+ {c:'ประติมากรรมหิน',b:'v3',p:107,rx:/ประติมากรรมหินธรรมชาติ/,
+  why:'หินธรรมชาติคัดก้อนและแกะตามแบบ ราคาขึ้นกับก้อนหินแต่ละก้อน ไม่มีราคากลางหรือราคาขายประจำ'},
+ {c:'เครื่องเล่นสนาม',b:'v3',p:114,rx:/ชุดตะลุยจักรวาล สถานี 3/,
+  why:'ชุดเครื่องเล่นออกแบบเฉพาะงาน ผู้ผลิตในไทยไม่ประกาศราคาต่อชุดบนเว็บ ต้องขอใบเสนอราคา'},
+ {c:'งานตกแต่งอาคาร',b:'v1',p:159,rx:/งานบัว ยอดฉัตร/,
+  why:'เหมารวมทั้งอาคารเป็นงานเดียว ไม่มีหน่วยวัด (ตร.ม. หรือเมตร) ให้เทียบกับราคาต่อหน่วยในตลาด'},
+ {c:'งานไฟฟ้า',b:'v1',p:25,rx:/ACCESSORIES/,
+  why:'รายการเหมา L/s ในระบบไฟฟ้าแรงสูง เอกสารไม่ระบุว่าประกอบด้วยอุปกรณ์อะไรบ้าง จึงไม่มีของให้เทียบ'},
+ {c:'งานไฟฟ้า',b:'v1',p:27,rx:/ACCESSORIES/,
+  why:'รายการเหมา L/s ในระบบไฟฟ้าแรงต่ำ เอกสารไม่ระบุรายละเอียดเช่นกัน'},
+];
+
+function boqRow(b,p,rx){
+  return D.items.find(x=>x.b===b && x.p===p && rx.test(x.d||'') && x.mr);
+}
+
+function nocomp(){
+  const tb=document.querySelector('#t-mk-none tbody'); if(!tb) return 0;
+  tb.textContent='';
+  let sum=0;
+  NOCOMP.forEach(k=>{
+    const r=boqRow(k.b,k.p,k.rx); if(!r) return;
+    sum += r.t||0;
+    tb.append(el('tr',{},
+      el('td',{class:'small'}, k.c),
+      el('td',{}, (r.d||'').replace(/^[-\s\d.]+/,'')),
+      el('td',{class:'small src'}, (BOOKS[r.b]||r.b)+' น.'+r.p),
+      el('td',{class:'n num'}, fmt0(r.q)+' '+(r.u||'')),
+      el('td',{class:'n num'}, fmt(r.mr)),
+      el('td',{class:'n num'}, fmt(r.t)),
+      el('td',{class:'small muted'}, k.why)));
+  });
+  return sum;
 }
 
 /* paired bars, one row per comparison, sorted by how far apart they are */
