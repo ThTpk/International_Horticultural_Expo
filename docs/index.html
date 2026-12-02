@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOQ มหกรรมพืชสวนโลก อุดรธานี 2569</title>
+<meta name="description" content="แบบแสดงรายการ ปริมาณงาน และราคา (ปร.4 / ปร.5) ของโครงการจัดงานมหกรรมพืชสวนโลก อุดรธานี พ.ศ. 2569 แปลงจากเอกสารสแกน 610 หน้าเป็นข้อมูลที่ค้นได้ พร้อมเทียบบัญชีราคามาตรฐานราชการปี 2568">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* layout: one reading column; wide tables scroll inside their own box */
+:root{
+  --bg:#f7f8f6; --surface:#ffffff; --fg:#1b211e; --muted:#5f6b65;
+  --line:#dde3df; --accent:#1f6f5c; --accent-soft:#e6f0ec;
+  --up:#a1442f; --down:#1f6f5c; --warn:#8a6a1f;
+  --font-head:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-body:'Noto Sans Thai','IBM Plex Sans Thai',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121613; --surface:#1a201d; --fg:#e7ece9; --muted:#9aa8a1;
+  --line:#2c3531; --accent:#6cc4a8; --accent-soft:#1d2c27;
+  --up:#e4866c; --down:#6cc4a8; --warn:#d8b45c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121613; --surface:#1a201d; --fg:#e7ece9; --muted:#9aa8a1;
+  --line:#2c3531; --accent:#6cc4a8; --accent-soft:#1d2c27;
+  --up:#e4866c; --down:#6cc4a8; --warn:#d8b45c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);
+     font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;
+      padding-left:max(16px,env(safe-area-inset-left,0px));
+      padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--font-head);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.5rem,1.1rem + 1.6vw,2.1rem);line-height:1.3}
+h2{font-size:1.25rem;margin-block:2.5rem 0.75rem}
+h3{font-size:1rem;margin-block:1.5rem 0.5rem}
+a{color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+header.top{border-bottom:1px solid var(--line);background:var(--surface);padding-block:1.75rem 1.5rem}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin-top:.9rem;font-size:.88rem;color:var(--muted)}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:.25rem;overflow-x:auto;padding-block:.5rem}
+nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--muted);cursor:pointer;
+  font:500 .9rem/1 var(--font-head);padding:.55rem .7rem;border-radius:6px}
+nav.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{display:none;padding-bottom:3rem}
+section.on{display:block}
+
+.tiles{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1rem}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.tile .k{font-size:.82rem;color:var(--muted)}
+.tile .v{font:600 1.45rem/1.2 var(--font-head);font-variant-numeric:tabular-nums;margin-top:.25rem}
+.tile .s{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+
+.bars{margin-top:1.25rem;display:flex;flex-direction:column;gap:.7rem}
+.bar .lab{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;margin-bottom:.3rem}
+.bar .track{height:12px;background:var(--accent-soft);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:6px}
+
+.tblbox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:.75rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:620px}
+th,td{padding:.5rem .65rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .8rem/1.3 var(--font-head);color:var(--muted);position:sticky;top:0;background:var(--surface);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--accent-soft)}
+
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
+input[type=search],select{font:400 .92rem var(--font-body);padding:.5rem .7rem;border:1px solid var(--line);
+  border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+input[type=search]{flex:1 1 260px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.pill{display:inline-block;font:500 .72rem/1.5 var(--font-head);padding:0 .45rem;border-radius:4px;
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.exact{border-color:var(--accent);color:var(--accent)}
+.pill.good{border-color:var(--accent);color:var(--accent);opacity:.8}
+.pill.weak{border-color:var(--warn);color:var(--warn)}
+.pill.loose{opacity:.7}
+.up{color:var(--up);font-weight:500}
+.down{color:var(--down);font-weight:500}
+
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);
+  border-radius:8px;padding:.8rem 1rem;margin-top:1rem;font-size:.88rem}
+.note b{font-family:var(--font-head)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;margin-top:.6rem}
+summary{cursor:pointer;font:500 .95rem var(--font-head)}
+footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--muted);font-size:.84rem}
+.src{font-size:.8rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){ body{font-size:14px} .tile .v{font-size:1.25rem} }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">แบบแสดงรายการ ปริมาณงาน และราคา · ปร.4 / ปร.5</div>
+  <h1>โครงการจัดงานมหกรรมพืชสวนโลก อุดรธานี พ.ศ. 2569</h1>
+  <div class="facts">
+    <span>หน่วยงานเจ้าของโครงการ: กรมวิชาการเกษตร</span>
+    <span>ประมาณราคา 17 เมษายน 2568</span>
+    <span id="f-pages">610 หน้า</span>
+    <span id="f-items">—</span>
+  </div>
+</div></header>
+
+<nav class="tabs"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<main class="wrap">
+
+<section id="s-overview" class="on">
+  <h2>ยอดค่าใช้จ่ายแบ่งเป็นกี่หมวด</h2>
+  <p class="muted small">ตัวเลขทั้งหมดมาจากแบบ ปร.5 ในเอกสารต้นฉบับ ไม่ได้คำนวณขึ้นใหม่</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="bars" id="bars"></div>
+  <div class="note" id="recon"></div>
+</section>
+
+<section id="s-cats">
+  <h2>หมวดงานและยอดแต่ละหมวด</h2>
+  <p class="muted small">จากแบบ ปร.5 — <b>ค่างานต้นทุน</b> คือราคาก่อนคูณ Factor F และ <b>ค่าก่อสร้าง</b> คือราคาหลังคูณแล้ว</p>
+  <div class="ctl">
+    <input type="search" id="q-cat" placeholder="ค้นหาหมวดงาน…" aria-label="ค้นหาหมวดงาน">
+  </div>
+  <div class="tblbox"><table id="t-cats">
+    <thead><tr><th>ลำดับ</th><th>หมวดงาน</th><th class="n">ค่างานต้นทุน</th><th class="n">ค่าก่อสร้าง</th><th class="n">งวด</th><th>ที่มา</th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section id="s-items">
+  <h2>ค้นรายการทั้งหมด</h2>
+  <p class="muted small">ทุกบรรทัดในแบบ ปร.4 พิมพ์ชื่อวัสดุเพื่อดูว่าถูกตั้งราคาไว้เท่าไรบ้างในแต่ละจุดของโครงการ</p>
+  <div class="ctl">
+    <input type="search" id="q-item" placeholder="เช่น ทรายหยาบ, คอนกรีต, เหล็ก RB, Wire mesh…" aria-label="ค้นหารายการ">
+    <select id="f-book" aria-label="กรองตามเล่ม"><option value="">ทุกเล่ม</option></select>
+    <select id="f-rate" aria-label="กรองตามชนิดราคา">
+      <option value="">ทุกรายการ</option>
+      <option value="rate">เฉพาะที่มีราคาต่อหน่วย</option>
+    </select>
+  </div>
+  <div class="small muted" id="items-count" style="margin-top:.6rem"></div>
+  <div class="tblbox"><table id="t-items">
+    <thead><tr><th>รายการ</th><th class="n">จำนวน</th><th>หน่วย</th><th class="n">วัสดุ/หน่วย</th><th class="n">แรง/หน่วย</th><th class="n">รวมเป็นเงิน</th><th>ที่มา</th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section id="s-dupes">
+  <h2>รายการเดียวกัน ตั้งราคาไม่เท่ากัน</h2>
+  <p class="muted small">วัสดุชื่อเดียวกัน หน่วยเดียวกัน แต่ถูกตั้งราคาต่อหน่วยต่างกันในคนละจุดของโครงการเดียวกัน</p>
+  <div class="note"><b>ข้อจำกัดที่ต้องอ่านก่อน</b> — รายการนี้ตรวจจากชื่อที่สะกดตรงกันเท่านั้น จึง<b>หาไม่ครบ</b> ชื่อที่เขียนต่างกันเล็กน้อยจะหลุด และส่วนต่างบางรายการอธิบายได้ด้วยขอบเขตงานที่ต่างกัน เช่น ราคาที่รวมค่าบดอัดหรือค่าขนส่งไว้แล้ว ใช้ช่อง “ค้นรายการทั้งหมด” ตรวจเองจะครอบคลุมกว่า</div>
+  <div id="dupes"></div>
+</section>
+
+<section id="s-cmp">
+  <h2>เทียบบัญชีราคามาตรฐานราชการ ปี 2568</h2>
+  <p class="muted small">เทียบเฉพาะรายการที่จับคู่กับหนังสือบัญชีราคาค่าวัสดุและค่าแรงงาน ปีงบประมาณ 2568 ได้</p>
+  <div class="note">
+    <b>อ่านตัวเลขนี้อย่างไร</b> — ราคาในบัญชีมาตรฐาน<b>ไม่รวมภาษีมูลค่าเพิ่มและค่าขนส่ง</b> คอลัมน์ “+VAT 7%” จึงเป็นฐานเทียบที่ยุติธรรมกว่า และยังไม่ได้บวกค่าขนส่งถึงอุดรธานี
+    ส่วนราคาใน ปร.4 เป็น<b>ค่างานต้นทุนก่อนคูณ Factor F</b> จึงเทียบกันได้ตรงๆ โดยไม่ต้องหักกำไรหรือภาษีออกก่อน
+    ป้าย <span class="pill exact">exact</span> <span class="pill good">good</span> <span class="pill weak">weak</span> บอกว่า<b>ชื่อสองฝั่งเหมือนกันแค่ไหน</b> ไม่ได้บอกว่าจับคู่ถูกหรือผิด ตารางแสดงชื่อรายการในบัญชีมาตรฐานไว้ให้ตรวจเองทุกแถว
+  </div>
+  <div class="ctl">
+    <input type="search" id="q-cmp" placeholder="ค้นหารายการ…" aria-label="ค้นหารายการเทียบราคา">
+    <select id="f-qual" aria-label="กรองตามความเหมือนของชื่อ">
+      <option value="eg">ชื่อตรงมาก (exact + good)</option>
+      <option value="all">ทุกระดับ</option>
+    </select>
+  </div>
+  <div class="small muted" id="cmp-count" style="margin-top:.6rem"></div>
+  <div class="tblbox"><table id="t-cmp">
+    <thead><tr><th>รายการใน BOQ</th><th>หน่วย</th><th class="n">BOQ</th><th class="n">ราคากลาง</th><th class="n">+VAT 7%</th><th class="n">ต่าง</th><th class="n">ต่าง +VAT</th><th>รายการที่จับคู่</th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section id="s-method">
+  <h2>วิธีทำและข้อจำกัด</h2>
+  <details open><summary>ข้อมูลนี้มาจากไหน</summary>
+    <p class="small">เอกสารต้นฉบับคือ PDF สแกน 3 เล่ม รวม 610 หน้า (ผนวก 3.1 เล่ม 1–2 และผนวก 3.2 งานภูมิสถาปัตยกรรม) ที่เผยแพร่สู่สาธารณะ ทุกหน้าเป็นภาพสแกน 300 dpi ไม่มีชั้นข้อความ จึงต้องทำ OCR ทั้งหมด</p>
+    <p class="small">ใช้โมเดล OpenThai OCR (Markdown) ซึ่งเป็นโมเดลอ่านเอกสารไทยแบบเปิดของ iApp Technology ต่อยอดจาก NVIDIA Nemotron Parse อ่านทีละหน้าแล้วแปลงเป็นตาราง HTML ก่อนแตกเป็นข้อมูล</p>
+  </details>
+  <details><summary>ตรวจสอบความถูกต้องอย่างไร</summary>
+    <p class="small">หลักฐานที่ใช้ยืนยันว่า OCR อ่านตัวเลขถูก:</p>
+    <ul class="small">
+      <li>ยอดสามหมวดใหญ่บวกกันได้เท่ากับยอดรวมโครงการพอดีทุกสตางค์</li>
+      <li>ค่าแรงหลายรายการตรงกับบัญชีราคามาตรฐานราชการปี 2568 แบบเป๊ะโดยอิสระ เช่น ค่าสกัดหัวเสาเข็ม 279.87 เทียบ 280 บาท/ต้น และค่าแรงทรายหยาบ 103.95 เทียบ 104 บาท/ลบ.ม.</li>
+      <li>สุ่มเปิดภาพหน้าต้นฉบับเทียบกับผลที่อ่านได้ทีละตัวเลข</li>
+    </ul>
+  </details>
+  <details><summary>สิ่งที่หน้านี้ยังทำไม่ได้</summary>
+    <ul class="small">
+      <li><b>เทียบราคาได้ไม่ครบ</b> บัญชีราคามาตรฐานครอบคลุมวัสดุก่อสร้างทั่วไป แต่ไม่ครอบคลุมงานระบบประกอบอาคาร งานภูมิทัศน์ และงานเฉพาะทางจำนวนมากในโครงการนี้ รายการที่จับคู่ไม่ได้จะไม่ปรากฏในตารางเทียบราคา</li>
+      <li><b>รายการเหมารวมเทียบไม่ได้</b> บรรทัดที่หน่วยเป็น “งาน” “เหมา” หรือ “L/S” เช่น “สะพาน คสล. ยาว 162 ม. = 1 งาน” ไม่มีหน่วยให้เทียบราคาต่อหน่วย</li>
+      <li><b>ส่วนต่างไม่เท่ากับส่วนเกิน</b> ราคาที่สูงกว่าบัญชีมาตรฐานอาจอธิบายได้ด้วยค่าขนส่ง ค่าเผื่อเสียหาย ขอบเขตงานที่รวมอยู่ในบรรทัดนั้น หรือราคาตลาดที่เปลี่ยนไประหว่างปี หน้านี้แสดงตัวเลขให้เทียบ ไม่ได้สรุปว่ารายการใดผิดปกติ</li>
+      <li><b>OCR ไม่สมบูรณ์แบบ</b> ตัวเลขส่วนใหญ่ตรวจแล้วตรง แต่บรรทัดที่ตารางซ้อนกันหรือสแกนเอียงอาจคลาดเคลื่อน ทุกแถวระบุเล่มและหน้าไว้ให้กลับไปเปิดต้นฉบับตรวจได้</li>
+    </ul>
+  </details>
+  <details><summary>ทำซ้ำเองได้</summary>
+    <p class="small">สคริปต์ทั้งหมดอยู่ในคลังเดียวกันนี้: <code>extract_pages.py</code> แตกภาพจาก PDF, <code>ocr_run.py</code> รัน OCR, <code>parse_boq.py</code> แปลงตารางเป็น CSV, <code>ref_prices.py</code> แตกบัญชีราคามาตรฐาน, <code>match_prices.py</code> จับคู่ราคา และ <code>build_data.py</code> รวมเป็นข้อมูลของหน้านี้ ไฟล์ CSV อยู่ในโฟลเดอร์ <code>csv/</code></p>
+  </details>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <div>ข้อมูลแปลงจากเอกสารสาธารณะด้วย OCR · ตัวเลขทุกตัวอ้างอิงเล่มและหน้าในเอกสารต้นฉบับ</div>
+  <div style="margin-top:.4rem">ราคาอ้างอิง: หนังสือบัญชีราคาค่าวัสดุและค่าแรงงาน ปีงบประมาณ 2568</div>
+</footer>
+
+<script>
+const TABS = [
+  ['s-overview','ภาพรวม'], ['s-cats','หมวดงาน'], ['s-items','ค้นรายการ'],
+  ['s-dupes','ราคาไม่ตรงกัน'], ['s-cmp','เทียบราคากลาง'], ['s-method','วิธีทำ']
+];
+const BOOKS = {v1:'ผนวก 3.1 เล่ม 1', v2:'ผนวก 3.1 เล่ม 2', v3:'ผนวก 3.2 จัดสวน'};
+const fmt = (n, d=2) => n===null||n===undefined||n===''?'—'
+  : Number(n).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt0 = n => fmt(n,0);
+const pct = n => n===null||n===undefined||n===''?'—'
+  : (n>0?'+':'') + Number(n).toFixed(1) + '%';
+const cls = n => n===null||n===undefined||n===''?'' : (n>0?'up':(n<0?'down':''));
+const el = (t,a={},...kids)=>{const e=document.createElement(t);
+  for(const k in a){ k==='class'?e.className=a[k]:k==='html'?0:e.setAttribute(k,a[k]); }
+  for(const kid of kids) e.append(kid); return e;};
+const src = r => `${BOOKS[r.b]||r.b} น.${r.p}`;
+
+let D=null;
+
+function tabs(){
+  const box=document.getElementById('tabs');
+  TABS.forEach(([id,label],i)=>{
+    const b=el('button',{role:'tab','aria-selected':i===0?'true':'false','aria-controls':id},label);
+    b.onclick=()=>{
+      document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+      b.setAttribute('aria-selected','true');
+      document.querySelectorAll('main section').forEach(s=>s.classList.remove('on'));
+      document.getElementById(id).classList.add('on');
+      if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    };
+    box.append(b);
+  });
+  const want=location.hash.replace('#','');
+  const i=TABS.findIndex(t=>t[0]===want);
+  if(i>0) box.children[i].click();
+}
+
+function overview(){
+  const tops = D.cats.filter(c=>c.depth===1 && c.cost);
+  const total = D.cats.find(c=>/รวมค่าก่อสร้างทั้งโครงการ|รวมค่าก่อสร้าง$/.test(c.d) && c.cost);
+  const sum = tops.reduce((a,c)=>a+c.cost,0);
+  const tiles=document.getElementById('tiles');
+  const grand = total? total.cost : sum;
+  tiles.append(
+    el('div',{class:'tile'}, el('div',{class:'k'},'รวมค่าก่อสร้าง (ราคากลาง)'),
+      el('div',{class:'v'}, fmt0(grand)+' บาท'),
+      el('div',{class:'s'}, grand?(grand/1e9).toFixed(3)+' พันล้านบาท':'')),
+    el('div',{class:'tile'}, el('div',{class:'k'},'จำนวนหมวดใหญ่'),
+      el('div',{class:'v'}, String(tops.length)),
+      el('div',{class:'s'},'ตามแบบ ปร.5')),
+    el('div',{class:'tile'}, el('div',{class:'k'},'บรรทัดรายการที่อ่านได้'),
+      el('div',{class:'v'}, fmt0(D.items.length)),
+      el('div',{class:'s'}, 'จาก '+D.meta.n_pages+' หน้า')),
+    el('div',{class:'tile'}, el('div',{class:'k'},'รายการที่เทียบราคากลางได้'),
+      el('div',{class:'v'}, fmt0(D.cmp.length)),
+      el('div',{class:'s'},'ดูข้อจำกัดในแท็บวิธีทำ'))
+  );
+  const bars=document.getElementById('bars');
+  const max=Math.max(...tops.map(c=>c.cost),1);
+  tops.forEach(c=>{
+    const share = grand? (c.cost/grand*100):0;
+    bars.append(el('div',{class:'bar'},
+      el('div',{class:'lab'}, el('span',{},c.d),
+        el('span',{class:'num'}, fmt0(c.cost)+' บาท · '+share.toFixed(1)+'%')),
+      el('div',{class:'track'}, el('div',{class:'fill',style:`width:${c.cost/max*100}%`}))));
+  });
+  const diff = grand - sum;
+  document.getElementById('recon').innerHTML =
+    '<b>ตรวจยอด</b> — ผลรวมของหมวดใหญ่ทั้งหมด ' + fmt(sum) +
+    ' บาท เทียบกับยอดรวมที่พิมพ์ไว้ในเอกสาร ' + fmt(grand) + ' บาท ต่างกัน ' + fmt(diff) +
+    ' บาท' + (Math.abs(diff) < 1 ? ' — ตรงกันพอดี เป็นหลักฐานว่าตัวเลขที่อ่านมาไม่คลาดเคลื่อน' : '');
+  document.getElementById('f-items').textContent = fmt0(D.items.length)+' บรรทัดรายการ';
+  document.getElementById('f-pages').textContent = D.meta.n_pages+' หน้า · 3 เล่ม';
+}
+
+function cats(){
+  const tb=document.querySelector('#t-cats tbody');
+  const draw=()=>{
+    const q=document.getElementById('q-cat').value.trim().toLowerCase();
+    tb.textContent='';
+    D.cats.filter(c=>!q||c.d.toLowerCase().includes(q)).forEach(c=>{
+      const pad = c.depth*14;
+      tb.append(el('tr',{},
+        el('td',{class:'num'}, c.num||''),
+        el('td',{style:`padding-left:${8+pad}px`}, c.d),
+        el('td',{class:'n'}, fmt(c.base)),
+        el('td',{class:'n'}, fmt(c.cost)),
+        el('td',{class:'n'}, c.inst?fmt0(c.inst):'—'),
+        el('td',{class:'src'}, src(c))));
+    });
+  };
+  document.getElementById('q-cat').oninput=draw; draw();
+}
+
+function items(){
+  const tb=document.querySelector('#t-items tbody');
+  const sel=document.getElementById('f-book');
+  [...new Set(D.items.map(r=>r.b))].sort().forEach(b=>
+    sel.append(el('option',{value:b}, BOOKS[b]||b)));
+  const CAP=400;
+  const draw=()=>{
+    const q=document.getElementById('q-item').value.trim().toLowerCase();
+    const bk=sel.value, rt=document.getElementById('f-rate').value;
+    let rows=D.items;
+    if(bk) rows=rows.filter(r=>r.b===bk);
+    if(rt==='rate') rows=rows.filter(r=>r.mr||r.lr);
+    if(q) rows=rows.filter(r=>(r.d||'').toLowerCase().includes(q)||(r.s||'').toLowerCase().includes(q));
+    document.getElementById('items-count').textContent =
+      `พบ ${fmt0(rows.length)} บรรทัด` + (rows.length>CAP?` · แสดง ${CAP} แรก พิมพ์คำค้นเพื่อให้แคบลง`:'');
+    tb.textContent='';
+    rows.slice(0,CAP).forEach(r=>{
+      tb.append(el('tr',{},
+        el('td',{}, el('div',{},(r.n?r.n+' ':'')+(r.d||'')),
+                    r.s?el('div',{class:'small muted'},r.s):''),
+        el('td',{class:'n'}, r.q===null?'—':fmt(r.q)),
+        el('td',{}, r.u||''),
+        el('td',{class:'n'}, fmt(r.mr)),
+        el('td',{class:'n'}, fmt(r.lr)),
+        el('td',{class:'n'}, fmt(r.t)),
+        el('td',{class:'src'}, src(r))));
+    });
+  };
+  document.getElementById('q-item').oninput=draw;
+  sel.onchange=draw; document.getElementById('f-rate').onchange=draw;
+  draw();
+}
+
+function dupes(){
+  const box=document.getElementById('dupes');
+  if(!D.dupes.length){ box.append(el('p',{class:'muted small'},'ไม่พบรายการที่ชื่อตรงกันแต่ราคาต่างกัน')); return; }
+  D.dupes.forEach(d=>{
+    const t=el('table',{});
+    t.append(el('thead',{},el('tr',{},
+      el('th',{class:'n'},'ราคา/หน่วย'), el('th',{class:'n'},'พบกี่บรรทัด'),
+      el('th',{class:'n'},'ปริมาณรวม'), el('th',{},'ชื่อที่เขียนไว้'), el('th',{},'หน้า'))));
+    const tb=el('tbody',{});
+    d.variants.forEach(v=>{
+      tb.append(el('tr',{},
+        el('td',{class:'n'}, fmt(v.rate)),
+        el('td',{class:'n'}, String(v.n)),
+        el('td',{class:'n'}, fmt(v.qty)),
+        el('td',{}, v.desc),
+        el('td',{class:'small muted'}, v.pages.join(', '))));
+    });
+    t.append(tb);
+    box.append(el('h3',{}, d.label+' · '+d.unit+' — ต่างกัน '+d.spread_pct.toFixed(1)+'%'),
+              el('div',{class:'tblbox'}, t));
+  });
+}
+
+function cmp(){
+  const tb=document.querySelector('#t-cmp tbody');
+  const draw=()=>{
+    const q=document.getElementById('q-cmp').value.trim().toLowerCase();
+    const qual=document.getElementById('f-qual').value;
+    let rows=D.cmp.filter(r=>r.dm!==null&&r.dm!==undefined);
+    if(qual==='eg') rows=rows.filter(r=>r.quality==='exact'||r.quality==='good');
+    if(q) rows=rows.filter(r=>(r.d||'').toLowerCase().includes(q)||(r.ref||'').toLowerCase().includes(q));
+    // "Dai 9 มม." and "Dai. 9 มม." are the same line written twice: fold spacing
+    // and punctuation away so one product shows once
+    const seen=new Set(); const uniq=[];
+    rows.forEach(r=>{
+      const k=(r.d||'').replace(/[\s.()\-]/g,'').toLowerCase()+'|'+r.bm+'|'+r.u;
+      if(!seen.has(k)){seen.add(k);uniq.push(r);}
+    });
+    uniq.sort((a,b)=>(b.dv??b.dm??-999)-(a.dv??a.dm??-999));
+    document.getElementById('cmp-count').textContent =
+      `${fmt0(uniq.length)} รายการ (รวมบรรทัดซ้ำแล้ว ${fmt0(rows.length)} บรรทัด)`;
+    tb.textContent='';
+    uniq.forEach(r=>{
+      tb.append(el('tr',{},
+        el('td',{}, r.d),
+        el('td',{}, r.u||''),
+        el('td',{class:'n'}, fmt(r.bm)),
+        el('td',{class:'n'}, fmt(r.rm)),
+        el('td',{class:'n'}, fmt(r.rv)),
+        el('td',{class:'n '+cls(r.dm)}, pct(r.dm)),
+        el('td',{class:'n '+cls(r.dv)}, pct(r.dv)),
+        el('td',{}, el('div',{}, el('span',{class:'pill '+r.quality}, r.quality), ' '+r.code+' '+r.ref),
+                    el('div',{class:'small muted'}, 'BOQ: '+src(r)+' · บัญชีราคา น.'+r.rp))));
+    });
+  };
+  document.getElementById('q-cmp').oninput=draw;
+  document.getElementById('f-qual').onchange=draw;
+  draw();
+}
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  D=d; tabs(); overview(); cats(); items(); dupes(); cmp();
+}).catch(e=>{
+  document.querySelector('main').prepend(
+    el('div',{class:'note'},'โหลดข้อมูลไม่สำเร็จ: '+e.message));
+});
+</script>
+</body>
+</html>

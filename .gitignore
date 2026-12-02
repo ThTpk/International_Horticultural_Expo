@@ -1,0 +1,20 @@
+# Python environment (~4 GB)
+.venv/
+
+# OCR model weights, downloaded from Hugging Face (~4.8 GB)
+models/
+
+# Page images rendered out of the PDFs (~486 MB, reproducible with extract_pages.py)
+pages/
+
+# Source PDFs from Google Drive (~296 MB, three files over GitHub's 100 MB limit)
+downloads/
+
+# Reference price book PDF (19.7 MB, public document — see README for the link)
+reference/*.pdf
+reference/_probe.txt
+
+# Run logs and scratch
+*.log
+setup_ocr_env.sh
+fetch_models.sh
