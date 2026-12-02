@@ -122,6 +122,13 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
   <h2>ยอดค่าใช้จ่ายแบ่งเป็นกี่หมวด</h2>
   <p class="muted small">ตัวเลขทั้งหมดมาจากแบบ ปร.5 ในเอกสารต้นฉบับ ไม่ได้คำนวณขึ้นใหม่</p>
   <div class="tiles" id="tiles"></div>
+
+  <h3>แผนผังงบประมาณ</h3>
+  <p class="muted small">พื้นที่ของแต่ละช่องเท่ากับเงินในหมวดนั้น คลิกช่องเพื่อไล่ลงหมวดย่อย</p>
+  <div class="ctl" id="tree-crumb" style="gap:.35rem;margin-bottom:.5rem"></div>
+  <div id="c-tree"></div>
+
+  <h3>สัดส่วนสามหมวดใหญ่</h3>
   <div class="bars" id="bars"></div>
   <div class="note" id="recon"></div>
   <h3>เงินไปอยู่ที่ไหน — หมวดย่อยที่ใช้งบสูงสุด</h3>
@@ -168,6 +175,10 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
       <option value="rate">เฉพาะที่มีราคาต่อหน่วย</option>
     </select>
   </div>
+  <h3>การกระจายของราคาต่อหน่วย</h3>
+  <p class="muted small">ทุกรายการที่มีราคาต่อหน่วย จัดเป็นแถวตามหน่วยวัด แกนนอนเป็นมาตราลอการิทึม
+    จุดที่อยู่โดดทางขวาคือราคาที่สูงผิดจากรายการอื่นในหน่วยเดียวกัน ชี้ที่จุดเพื่อดูว่าคือรายการอะไร</p>
+  <div id="c-dist"></div>
   <div class="small muted" id="items-count" style="margin-top:.6rem"></div>
   <div class="tblbox"><table id="t-items">
     <thead><tr><th>รายการ</th><th class="n">จำนวน</th><th>หน่วย</th><th class="n">วัสดุ/หน่วย</th><th class="n">แรง/หน่วย</th><th class="n">รวมเป็นเงิน</th><th>ที่มา</th></tr></thead>
@@ -322,6 +333,9 @@ const ckey = (d,u) => (d||'').replace(/^[-\s\d.]+/,'').replace(/^งาน/,'')
   + '|' + (u||'').replace(/\.$/,'');
 
 let D=null;
+// Two summary sheets list the same categories with partly different amounts.
+// Everything that adds categories up reads the cost sheet only.
+const COST = () => D.cats.filter(c=>c.src==='cost');
 
 function tabs(){
   const box=document.getElementById('tabs');
@@ -342,8 +356,8 @@ function tabs(){
 }
 
 function overview(){
-  const tops = D.cats.filter(c=>c.depth===1 && c.cost);
-  const total = D.cats.find(c=>/รวมค่าก่อสร้างทั้งโครงการ|รวมค่าก่อสร้าง$/.test(c.d) && c.cost);
+  const tops = COST().filter(c=>c.depth===1 && c.cost);
+  const total = COST().find(c=>/รวมค่าก่อสร้างทั้งโครงการ|รวมค่าก่อสร้าง$/.test(c.d) && c.cost);
   const sum = tops.reduce((a,c)=>a+c.cost,0);
   const tiles=document.getElementById('tiles');
   const grand = total? total.cost : sum;
@@ -393,7 +407,7 @@ function cats(){
   const draw=()=>{
     const q=document.getElementById('q-cat').value.trim().toLowerCase();
     tb.textContent='';
-    D.cats.filter(c=>!q||c.d.toLowerCase().includes(q)).forEach(c=>{
+    COST().filter(c=>!q||c.d.toLowerCase().includes(q)).forEach(c=>{
       const pad = c.depth*14;
       tb.append(el('tr',{},
         el('td',{class:'num'}, c.num||''),
@@ -509,7 +523,7 @@ const widthOf = id => Math.max(300, document.getElementById(id).clientWidth || 6
 
 function chartTopCats(){
   const box=document.getElementById('c-top'); box.textContent='';
-  const subs=D.cats.filter(c=>c.depth===2&&c.cost>0).sort((a,b)=>b.cost-a.cost).slice(0,18);
+  const subs=COST().filter(c=>c.depth===2&&c.cost>0).sort((a,b)=>b.cost-a.cost).slice(0,18);
   if(!subs.length) return;
   const max=subs[0].cost;
   subs.forEach(c=>{
@@ -647,7 +661,155 @@ function plants(){
     'ข้อสังเกตนี้เป็นการคำนวณจากตัวเลขในเอกสาร ส่วนเหตุผลเบื้องหลังยังไม่มีข้อมูลยืนยัน';
 }
 
-function drawCharts(){ chartTopCats(); chartDiff(); chartSpread(); }
+/* ---- treemap: squarified layout, written out rather than pulled in ---- */
+function squarify(items, x, y, w, h){
+  const out=[];
+  const list=items.filter(d=>d.value>0).sort((a,b)=>b.value-a.value);
+  const total=list.reduce((s,d)=>s+d.value,0);
+  if(!total||w<=0||h<=0) return out;
+  const scale=(w*h)/total, areas=list.map(d=>d.value*scale);
+  let i=0;
+  while(i<list.length && w>0.5 && h>0.5){
+    const horiz=w>=h, len=horiz?h:w;
+    let row=[], j=i, prev=Infinity;
+    while(j<list.length){
+      const test=row.concat([areas[j]]);
+      const s=test.reduce((a,b)=>a+b,0);
+      const mx=Math.max(...test), mn=Math.min(...test);
+      const ratio=Math.max((len*len*mx)/(s*s),(s*s)/(len*len*mn));
+      if(row.length && ratio>prev) break;
+      row=test; prev=ratio; j++;
+    }
+    const s=row.reduce((a,b)=>a+b,0), thick=s/len;
+    let off=0;
+    for(let k=0;k<row.length;k++){
+      const sz=row[k]/thick;
+      out.push(Object.assign({}, list[i+k],
+        horiz?{x,y:y+off,w:thick,h:sz}:{x:x+off,y,w:sz,h:thick}));
+      off+=sz;
+    }
+    if(horiz){ x+=thick; w-=thick; } else { y+=thick; h-=thick; }
+    i=j;
+  }
+  return out;
+}
+
+let treePath=[];
+function treeKids(prefix){
+  const seg = prefix ? prefix.split('.').length : 1;
+  let kids = COST().filter(c=>c.num && c.cost>0 &&
+      c.num.split('.').length===seg+1 &&
+      (prefix ? c.num.startsWith(prefix+'.') : true));
+  // the planting package is detailed in its own breakdown, not in por-ror 5
+  if(!kids.length && prefix==='1.2.8' && D.plants)
+    kids = D.plants.groups.map(g=>({num:g.num, d:g.name, cost:g.total}));
+  return kids.map(c=>({num:c.num, name:(c.d||'').replace(/^[\d.]+\s*/,'')
+      .replace(' ตามรายการและหรือชนิดอื่นๆ',''), value:c.cost}));
+}
+
+function chartTree(){
+  const box=document.getElementById('c-tree'); box.textContent='';
+  const crumb=document.getElementById('tree-crumb'); crumb.textContent='';
+  const prefix = treePath.length ? treePath[treePath.length-1] : '';
+  const kids = treeKids(prefix);
+  if(!kids.length){ treePath.pop(); return chartTree(); }
+
+  const mk=(label,fn)=>{ const b=el('button',{},label);
+    b.style.cssText='border:1px solid var(--line);background:var(--surface);color:var(--fg);'
+      +'border-radius:6px;padding:.3rem .6rem;font:500 .85rem var(--font-head);cursor:pointer';
+    b.onclick=fn; return b; };
+  crumb.append(mk('ทั้งโครงการ',()=>{treePath=[];chartTree();}));
+  treePath.forEach((p,i)=>{
+    const c=COST().find(c=>c.num===p);
+    crumb.append(el('span',{class:'muted'},'›'),
+      mk((c?(c.d||'').replace(/^[\d.]+\s*/,''):p).slice(0,26),()=>{treePath=treePath.slice(0,i+1);chartTree();}));
+  });
+
+  const W=widthOf('c-tree'), H=Math.max(260, Math.min(430, W*0.5));
+  const cells=squarify(kids, 0, 0, W, H);
+  const g=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img',
+    'aria-label':'แผนผังงบประมาณตามหมวดงาน'});
+  const tot=kids.reduce((s,d)=>s+d.value,0);
+  cells.forEach((c,i)=>{
+    const deeper = treeKids(c.num).length>0;
+    const op = 0.30 + 0.55*(c.value/cells[0].value);
+    const r=S('rect',{x:c.x+1,y:c.y+1,width:Math.max(0,c.w-2),height:Math.max(0,c.h-2),
+      rx:3, fill:'var(--accent)', 'fill-opacity':op.toFixed(3),
+      stroke:'var(--bg)','stroke-width':1.5,
+      style:deeper?'cursor:pointer':''},
+      S('title',{},document.createTextNode(
+        `${c.num} ${c.name}\n${fmt0(c.value)} บาท · ${(c.value/tot*100).toFixed(1)}%`
+        + (deeper?'\n(คลิกเพื่อไล่ลงหมวดย่อย)':''))));
+    if(deeper) r.onclick=()=>{ treePath.push(c.num); chartTree(); };
+    g.append(r);
+    if(c.w>74 && c.h>30){
+      g.append(S('text',{x:c.x+7,y:c.y+18,'font-size':11.5,fill:'var(--fg)',
+        'pointer-events':'none'},
+        document.createTextNode(clip(c.name, Math.floor((c.w-12)/6.6)))));
+      if(c.h>46)
+        g.append(S('text',{x:c.x+7,y:c.y+33,'font-size':10.5,fill:'var(--fg)',
+          'fill-opacity':.72,'pointer-events':'none'},
+          document.createTextNode(fmt0(c.value))));
+    }
+  });
+  box.append(g);
+}
+
+/* ---- unit-price distribution, log scale, one lane per unit ---- */
+const UNIT_FIX={'ลบ.ม':'ลบ.ม.','ตร.ม':'ตร.ม.','เมตร':'ม.','ลบ.ฟ':'ลบ.ฟ.'};
+// a lump sum covers a different scope every time, so it has no comparable rate
+const UNIT_SKIP=new Set(['เหมา','L/S','L/s','l/s','งาน','รวม','-']);
+function chartDist(){
+  const box=document.getElementById('c-dist'); box.textContent='';
+  const lanes={};
+  D.items.forEach(r=>{
+    if(!r.mr || r.mr<=0 || r.roll || r.bad) return;
+    const u=UNIT_FIX[(r.u||'').trim()] || (r.u||'').trim();
+    if(!u || u.length>7 || UNIT_SKIP.has(u)) return;
+    (lanes[u]=lanes[u]||[]).push(r);
+  });
+  const top=Object.entries(lanes).filter(([,v])=>v.length>=25)
+    .sort((a,b)=>b[1].length-a[1].length).slice(0,7);
+  if(!top.length) return;
+  const all=top.flatMap(([,v])=>v.map(r=>r.mr));
+  const lo=Math.max(0.5, Math.min(...all)), hi=Math.max(...all);
+  const L=Math.log10(lo), Hh=Math.log10(hi);
+  const W=widthOf('c-dist'), labW=Math.max(70,Math.min(110,W*0.16)),
+        laneH=46, H=top.length*laneH+40, plotW=W-labW-14;
+  const x=v=>labW+((Math.log10(Math.max(v,lo))-L)/((Hh-L)||1))*plotW;
+  const g=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img',
+    'aria-label':'การกระจายของราคาต่อหน่วย'});
+  for(let p=Math.floor(L); p<=Math.ceil(Hh); p++){
+    const v=Math.pow(10,p);
+    if(v<lo||v>hi) continue;
+    g.append(S('line',{x1:x(v),x2:x(v),y1:18,y2:H-16,stroke:'var(--line)','stroke-dasharray':'3 3'}));
+    g.append(S('text',{x:x(v),y:12,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},
+      document.createTextNode(fmt0(v))));
+  }
+  top.forEach(([unit,rows],i)=>{
+    const y0=28+i*laneH, mid=y0+laneH/2-6;
+    const sorted=rows.map(r=>r.mr).sort((a,b)=>a-b);
+    const med=sorted[Math.floor(sorted.length/2)];
+    g.append(S('text',{x:0,y:mid+4,'font-size':11.5,fill:'var(--fg)'},
+      document.createTextNode(unit)));
+    g.append(S('text',{x:labW-8,y:mid+4,'text-anchor':'end','font-size':10,
+      fill:'var(--muted)'}, document.createTextNode(rows.length+' รายการ')));
+    g.append(S('line',{x1:x(lo),x2:x(hi),y1:mid,y2:mid,stroke:'var(--line)'}));
+    rows.forEach((r,k)=>{
+      const jit=((k*2654435761)%1000/1000-0.5)*16;
+      g.append(S('circle',{cx:x(r.mr),cy:mid+jit,r:2.1,fill:'var(--accent)','fill-opacity':.45},
+        S('title',{},document.createTextNode(
+          `${r.d}\n${fmt(r.mr)} บาท/${unit}\n${BOOKS[r.b]||r.b} น.${r.p}`))));
+    });
+    g.append(S('line',{x1:x(med),x2:x(med),y1:mid-11,y2:mid+11,
+      stroke:'var(--fg)','stroke-width':2}));
+  });
+  g.append(S('text',{x:labW,y:H-3,'font-size':10,fill:'var(--muted)'},
+    document.createTextNode('ขีดทึบ = ค่ามัธยฐานของหน่วยนั้น · แกนนอนเป็นมาตราลอการิทึม (บาทต่อหน่วย)')));
+  box.append(g);
+}
+
+function drawCharts(){ chartTopCats(); chartTree(); chartDist(); chartDiff(); chartSpread(); }
 let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,200);});
 
 fetch('data.json').then(r=>r.json()).then(d=>{

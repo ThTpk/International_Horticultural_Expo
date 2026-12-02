@@ -151,11 +151,16 @@ def main():
         probe = ((r['item_no'] or '').strip() + ' ' + desc).strip()
         m = re.match(r'^(\d+(?:\.\d+)*)', probe)
         num = m.group(1) if m else ''
-        dedup = (num, key_of(desc), cc, cb)
+        # the project has two summary sheets listing the same categories with
+        # partly different amounts; anything that adds them up must pick one
+        page = int(r['page'])
+        src = ('cost' if (r['book'] == 'v1' and page in (3, 4, 5)) else
+               'inst' if (r['book'] == 'v3' and 118 <= page <= 132) else 'other')
+        dedup = (src, num)          # one row per category per sheet
         if dedup in cat_seen:
             continue
         cat_seen.add(dedup)
-        cats.append({'b': r['book'], 'p': int(r['page']), 'f': r['form'],
+        cats.append({'src': src, 'b': r['book'], 'p': page, 'f': r['form'],
                      'num': num, 'd': desc, 'base': cb, 'cost': cc,
                      'depth': num.count('.') if num else 0,
                      'inst': fnum(r['instalments'])})
