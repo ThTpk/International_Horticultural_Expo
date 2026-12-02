@@ -18,6 +18,9 @@ def fnum(x):
 PAREN = re.compile(r'\([^)]*\)')
 DIM = re.compile(r'\d+(?:\.\d+)?\s*(?:มม|ซม|นิ้ว|mm|cm|sq[:\s]*mm|")\.?', re.I)
 LEAD_WORK = re.compile(r'^งาน')
+# Thai words that only qualify a dimension. "- ขนาด Dia. 2"" is a sub-item of
+# the heading above it, and "ขนาด" alone must not make it look like a name.
+QUALIFIER = re.compile(r'ขนาด|หนา|ยาว|กว้าง|สูง|ชนิด|แบบ|เบอร์|รุ่น')
 
 
 def key_of(desc):
@@ -30,19 +33,40 @@ def canon(desc):
     "1.1.2 ทรายหยาบ", "งานทรายหยาบ" and "ทรายหยาบ (หนา 10 ซม.)" are one item;
     a row whose name is only a dimension is not an item name at all.
     """
-    s = PAREN.sub(' ', desc or '')          # "(หนา 10 ซม.)" qualifies, it does not name
-    s = LEAD_NO.sub('', s.strip())          # drop the outline number
+    # Parentheses are NOT stripped. "(1ชั้น)" and "(2ชั้น)" are different walls
+    # — the two-layer one costs exactly twice the one-layer one — and folding
+    # them together produced a 100% "price discrepancy" that does not exist.
+    # Keeping them loses a few real repeats; that is the safer way to be wrong.
+    s = LEAD_NO.sub('', (desc or '').strip())
     s = LEAD_WORK.sub('', s.strip())        # "งานทรายหยาบ" == "ทรายหยาบ"
     k = NOISE.sub('', s).lower()
     # A size inside the name IS the product ("Wire mesh 6 mm" != "4 mm"), so it
     # stays in the key; it is only discounted when deciding whether the row has
     # a name at all.
-    thai = sum(1 for c in DIM.sub(' ', s) if '฀' <= c <= '๿')
+    named = QUALIFIER.sub(' ', DIM.sub(' ', s))
+    thai = sum(1 for c in named if '฀' <= c <= '๿')
     return k, thai
 
 
 def read(p):
     return list(csv.DictReader(io.open(p, encoding='utf-8-sig')))
+
+
+def rate_consistent(r):
+    """Does rate x quantity actually equal the amount printed on the row?
+
+    On a few pages a column slips: the amount lands in the unit-rate cell, so
+    the row claims things like 1,208,777 baht per square metre. Such a rate is
+    not a price and must not reach the price comparisons.
+    """
+    q, mr, ma, t, lr = r['q'], r['mr'], r['ma'], r['t'], r['lr']
+    if not q or not mr or q <= 0:
+        return False
+    expect = mr * q
+    ref = ma if ma else (t if not lr else None)
+    if not ref:
+        return True                      # nothing printed to check against
+    return abs(expect - ref) / max(abs(ref), 1.0) < 0.05
 
 
 def main():
@@ -66,6 +90,9 @@ def main():
         })
         if tot and not is_rollup:
             totals_by_section[(r['book'], r['section'] or '(ไม่ระบุหมวด)')] += tot
+    # mark rows whose printed numbers do not multiply out, so the page can warn
+    for r in rows:
+        r['bad'] = bool(r['mr']) and not r['roll'] and not rate_consistent(r)
 
     # ---- same item, different unit rate ----------------------------------
     # Only units that measure a quantity can be compared. A lump sum
@@ -81,6 +108,8 @@ def main():
             continue
         if (r['u'] or '').strip() not in MEASURED:
             continue
+        if not rate_consistent(r):
+            continue
         # A row whose description is only a dimension ("- 34.9 MM. Ø (Dia 1 3/8\")")
         # is a sub-item of the heading above it: the heading, not the row, names
         # the material, so two such rows are not the same item.
@@ -91,7 +120,8 @@ def main():
     dupes = []
     for (k, unit), grp in by_key.items():
         rates = sorted({round(x['mr'], 2) for x in grp})
-        if len(rates) > 1:
+        # a sub-1-baht gap is OCR digit noise, not a different price
+        if len(rates) > 1 and (rates[-1] - rates[0]) / rates[0] >= 0.02:
             lo, hi = rates[0], rates[-1]
             variants = []
             for rate in rates:
@@ -150,6 +180,7 @@ def main():
             'priced_on': '17 เมษายน 2568',
             'books': ['ผนวก 3.1 เล่ม 1', 'ผนวก 3.1 เล่ม 2', 'ผนวก 3.2 ภูมิสถาปัตยกรรม'],
             'n_pages': 610,
+            'pages_ocr': len(glob.glob('ocr/*/*.json')),
             'n_items': len(rows),
             'reference': 'บัญชีราคาค่าวัสดุและค่าแรงงาน ปีงบประมาณ 2568',
         },
@@ -160,8 +191,12 @@ def main():
         'sections': [{'b': b, 's': s, 'total': round(v, 2)}
                      for (b, s), v in totals_by_section.most_common()],
     }
-    import os
+    import os, shutil
     os.makedirs('docs', exist_ok=True)
+    # GitHub Pages serves docs/ only, so the CSVs are copied in to be downloadable
+    os.makedirs('docs/csv', exist_ok=True)
+    for name in ('boq_items', 'boq_summary', 'std_price_2568', 'price_comparison'):
+        shutil.copyfile('csv/%s.csv' % name, 'docs/csv/%s.csv' % name)
     with open('docs/data.json', 'w', encoding='utf-8') as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(',', ':'))
     print('items=%d  cats=%d  dupes=%d  cmp=%d  sections=%d'

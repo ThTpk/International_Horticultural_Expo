@@ -15,15 +15,20 @@ from bs4 import BeautifulSoup
 TABLE_RE = re.compile(r'<table\b.*?</table>', re.S | re.I)
 FORM_RE = re.compile(r'แบบ\s*ปร\.?\s*([456])\s*(\([ก-ฮ]\))?')
 GROUP_RE = re.compile(r'กลุ่มงาน\s*/?\s*งาน\s+(.+)')
+# OCR misreads the word "กลุ่ม" on some header lines ("ดตมงาน /งานอาคาร"), so fall
+# back to the shape of the line: <something>งาน / งาน<name>
+GROUP_FALLBACK = re.compile(r'^#*\s*\S{0,6}งาน\s*/\s*(งาน\S.*)$', re.M)
 
 # field -> alternative keyword sets, tried in order; every keyword must appear
+# 'ายการ' matches both รายการ and the OCR slip ร่ายการ; some pages head the
+# material columns ราคาวัสดุ rather than ค่าวัสดุ
 SCHEMA_DETAIL = [
     ('item_no', [['ลำดับ']]),
-    ('description', [['รายการ']]),
+    ('description', [['ายการ']]),
     ('qty', [['จำนวน']]),
     ('unit', [['หน่วย']]),
-    ('mat_rate', [['ค่าวัสดุ', 'ราคาต่อหน่วย']]),
-    ('mat_amount', [['ค่าวัสดุ', 'จำนวนเงิน']]),
+    ('mat_rate', [['ค่าวัสดุ', 'ราคาต่อหน่วย'], ['ราคาวัสดุ', 'ราคาต่อหน่วย']]),
+    ('mat_amount', [['ค่าวัสดุ', 'จำนวนเงิน'], ['ราคาวัสดุ', 'จำนวนเงิน']]),
     ('lab_rate', [['ค่าแรง', 'ราคาต่อหน่วย']]),
     ('lab_amount', [['ค่าแรง', 'จำนวนเงิน']]),
     ('total', [['รวมค่าวัสดุ'], ['รวม']]),
@@ -50,9 +55,35 @@ BOILERPLATE = ('ประมาณราคา', 'สถานที่ก่อ
 TEXT_FIELDS = {'item_no', 'description', 'unit', 'note'}
 
 
+# the capture runs to end of line and picks up whatever the signature block or
+# the next field left there, so cut at the first word that starts a new field
+GROUP_STOP = ('(ลงนาม', 'ลงนาม', 'ผู้ว่าจ้าง', 'ผู้รับจ้าง', 'ชื่อโครงการ',
+              'สถานที่ก่อสร้าง', 'หน่วยงานเจ้าของ', 'ประมาณราคา', 'แบบเลขที่',
+              'แบบแสดงรายการ', 'NONG', 'LANDSCAPE')
+
+
+def clean_group(s):
+    s = (s or '').strip().split('\n')[0]
+    cuts = [s.find(w) for w in GROUP_STOP if s.find(w) > 0]
+    if cuts:
+        s = s[:min(cuts)]
+    return s.strip(' .-·:;,')
+
+
+def untag(html):
+    """Markdown-with-tables down to plain lines, one per cell or paragraph.
+
+    Book 3 prints the page header inside a table instead of as text lines, so
+    the group and section have to be looked for in cell text too.
+    """
+    if '<' not in html:
+        return html
+    return '\n'.join(BeautifulSoup(html, 'html.parser').stripped_strings)
+
+
 def section_of(text):
     """Last meaningful line above a table: the work-group heading."""
-    for line in reversed([l.strip() for l in text.strip().split('\n') if l.strip()]):
+    for line in reversed([l.strip() for l in untag(text).strip().split('\n') if l.strip()]):
         bare = line.lstrip('#').strip()
         if bare and not any(b in bare for b in BOILERPLATE):
             return bare
@@ -134,7 +165,30 @@ def column_map(labels, schema):
             if hit is not None:
                 cmap[field] = hit
                 break
+    if schema is SCHEMA_DETAIL:
+        fill_material_by_position(labels, cmap)
     return cmap
+
+
+def fill_material_by_position(labels, cmap):
+    """Recover the material columns when the logo watermark ate their heading.
+
+    On some pages the company's watermark prints over the header band and OCR
+    returns it in place of "ค่าวัสดุ". The por-ror 4 form has a fixed column
+    order, so two unnamed columns sitting between หน่วย and the labour pair can
+    only be the material rate and amount.
+    """
+    if 'mat_rate' in cmap and 'mat_amount' in cmap:
+        return
+    left = cmap.get('unit', cmap.get('qty'))
+    right = cmap.get('lab_rate')
+    if left is None or right is None or right - left != 3:
+        return
+    taken = set(cmap.values())
+    gap = [c for c in range(left + 1, right) if c not in taken]
+    if len(gap) == 2:
+        cmap.setdefault('mat_rate', gap[0])
+        cmap.setdefault('mat_amount', gap[1])
 
 
 def num(s):
@@ -161,13 +215,16 @@ def main():
         stats['pages'] += 1
         if not j.get('complete', True):
             stats['incomplete'].append(stem)
-        pre = TABLE_RE.split(md)
+        spans = [mt.span() for mt in TABLE_RE.finditer(md)]
         m = FORM_RE.search(md)
         form = ('ปร.%s%s' % (m.group(1), m.group(2) or '')) if m else ''
-        m = GROUP_RE.search(pre[0])
-        group = m.group(1).strip() if m else ''
+        # the group label is a text line in books 1-2 and a table cell in book 3
+        flat = untag(md)
+        m = GROUP_RE.search(flat) or GROUP_FALLBACK.search(flat)
+        group = clean_group(m.group(1)) if m else ''
         found = False
-        for ti, th in enumerate(TABLE_RE.findall(md)):
+        for ti, (s0, s1) in enumerate(spans):
+            th = md[s0:s1]
             g = grid(th)
             depth = header_depth(g)
             labels = stacked(g, depth)
@@ -188,7 +245,7 @@ def main():
                 skipped[sig] += 1
                 continue
             found = True
-            section = section_of(pre[ti])
+            section = section_of(md[:s0])
             used = set(cmap.values())
             for ri, row in enumerate(g[depth:]):
                 vals = [t for t, _ in row]

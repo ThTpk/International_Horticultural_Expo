@@ -43,8 +43,10 @@ EXCLUSIVE = [
     ['ทรายหยาบ', 'ทรายละเอียด', 'ทรายถม'],
     ['ลูกรัง', 'หินคลุก', 'หินเกล็ด'],
     ['สี่เหลี่ยมตัน', 'รูปตัวไอ', 'เสาเข็มเจาะ'],
+    ['ขัดเรียบ', 'ขัดหยาบ', 'ขัดมัน'],
 ]
 SIZE_MM = re.compile(r'(\d+(?:\.\d+)?)\s*มม')
+SIZE_IN = re.compile(r'([\d/]+)\s*นิ้ว')      # 1, 1/2, 21/2 (from "2-1/2")
 # a word that changes the product: present in one description and absent in the
 # other means they are not the same item, however close the rest of the text is
 PRESENCE = ['คอนกรีตหยาบ', 'หกเหลี่ยม', 'กลวง', 'ชุบกัลวาไนซ์']
@@ -66,9 +68,15 @@ def conflicts(a, b):
         return True
     if ga and gb and not (ga & gb):       # both name one, and they disagree
         return True
-    sa, sb = set(SIZE_MM.findall(a)), set(SIZE_MM.findall(b))
-    if sa and sb and not (sa & sb):
-        return True
+    # A size is part of the product. If only one side states one, the two are
+    # not known to be the same thing — a 2-1/2" pipe once matched a 1" pipe and
+    # was reported as +143.8%.
+    for rx in (SIZE_MM, SIZE_IN):
+        sa, sb = set(rx.findall(a)), set(rx.findall(b))
+        if bool(sa) != bool(sb):
+            return True
+        if sa and sb and not (sa & sb):
+            return True
     return False
 
 
@@ -90,6 +98,17 @@ def fnum(x):
         return float(str(x).replace(',', ''))
     except Exception:
         return None
+
+
+def rate_consistent(row, rate):
+    """Does the material rate multiply out to the amount printed on the row?"""
+    q = fnum(row.get('qty'))
+    amt = fnum(row.get('mat_amount'))
+    if amt is None and not fnum(row.get('lab_rate')):
+        amt = fnum(row.get('total'))
+    if not q or q <= 0 or amt is None:
+        return True                        # nothing printed to check against
+    return abs(rate * q - amt) / max(abs(amt), 1.0) < 0.05
 
 
 def load_ref():
@@ -123,6 +142,13 @@ def main():
         if ROLLUP.match(b['description'] or ''):
             continue                       # a subtotal line, not a priced item
         n_rated += 1
+        # A column that slipped during OCR puts the labour rate, or an amount,
+        # in the material cell. Such a number is not a material price: one row
+        # offered concrete at 518.77/cu.m against a 2,420 standard (-78.6%).
+        if mat is not None and not rate_consistent(b, mat):
+            mat = None
+            if lab is None:
+                continue
         unit = unit_of(b['unit'])
         pool = candidates(ref, unit)
         if not pool:

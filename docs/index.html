@@ -124,6 +124,9 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
   <div class="tiles" id="tiles"></div>
   <div class="bars" id="bars"></div>
   <div class="note" id="recon"></div>
+  <h3>เงินไปอยู่ที่ไหน — หมวดย่อยที่ใช้งบสูงสุด</h3>
+  <p class="muted small">จากแบบ ปร.5 เรียงตามค่าก่อสร้าง แถบยาวเทียบกับหมวดที่ใหญ่ที่สุด</p>
+  <div class="bars" id="c-top"></div>
 </section>
 
 <section id="s-cats">
@@ -157,7 +160,16 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
 <section id="s-dupes">
   <h2>รายการเดียวกัน ตั้งราคาไม่เท่ากัน</h2>
   <p class="muted small">วัสดุชื่อเดียวกัน หน่วยเดียวกัน แต่ถูกตั้งราคาต่อหน่วยต่างกันในคนละจุดของโครงการเดียวกัน</p>
-  <div class="note"><b>ข้อจำกัดที่ต้องอ่านก่อน</b> — รายการนี้ตรวจจากชื่อที่สะกดตรงกันเท่านั้น จึง<b>หาไม่ครบ</b> ชื่อที่เขียนต่างกันเล็กน้อยจะหลุด และส่วนต่างบางรายการอธิบายได้ด้วยขอบเขตงานที่ต่างกัน เช่น ราคาที่รวมค่าบดอัดหรือค่าขนส่งไว้แล้ว ใช้ช่อง “ค้นรายการทั้งหมด” ตรวจเองจะครอบคลุมกว่า</div>
+  <div class="note"><b>ข้อจำกัดที่ต้องอ่านก่อน</b> —
+    รายการนี้ตรวจจากชื่อที่สะกดตรงกันเท่านั้น จึง<b>หาไม่ครบ</b> ชื่อที่เขียนต่างกันเล็กน้อยจะหลุด
+    ใช้ช่อง “ค้นรายการทั้งหมด” ตรวจเองจะครอบคลุมกว่า<br>
+    และ<b>ส่วนต่างไม่ได้แปลว่าผิดปกติ</b> ราคาที่ต่างกันมักมาจากคนละเล่มหรือคนละชุดงาน
+    เช่น ทรายหยาบบดอัดราคา 364.33 อยู่ในเล่มงานภูมิสถาปัตยกรรมทั้งหมด ส่วน 519.77 อยู่ในงานอาคารหมู่บ้านอีสาน
+    ดูคอลัมน์หน้าประกอบทุกครั้ง และเปิดต้นฉบับยืนยันก่อนสรุป
+    <br>รายการที่ชื่อระบุชนิดต่างกัน เช่น “(1 ชั้น)” กับ “(2 ชั้น)” ถูกนับแยกกันแล้ว ไม่นำมาเทียบกัน</div>
+  <h3>ช่วงราคาของแต่ละรายการ</h3>
+  <p class="muted small">จุดคือราคาต่อหน่วยที่พบ ขนาดจุดบอกว่าพบกี่บรรทัด เส้นเชื่อมคือช่วงจากต่ำสุดถึงสูงสุด</p>
+  <div id="c-spread"></div>
   <div id="dupes"></div>
 </section>
 
@@ -176,6 +188,10 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
       <option value="all">ทุกระดับ</option>
     </select>
   </div>
+  <h3>ส่วนต่างจากราคากลาง เรียงจากสูงไปต่ำ</h3>
+  <p class="muted small">แต่ละแท่งคือหนึ่งรายการ ยาวไปทางขวา = BOQ แพงกว่าราคากลาง ยาวไปทางซ้าย = ถูกกว่า
+    แท่งทึบคือเทียบราคากลางดิบ ขีดคือเทียบหลังบวก VAT 7% ซึ่งเป็นฐานที่ยุติธรรมกว่า</p>
+  <div id="c-diff"></div>
   <div class="small muted" id="cmp-count" style="margin-top:.6rem"></div>
   <div class="tblbox"><table id="t-cmp">
     <thead><tr><th>รายการใน BOQ</th><th>หน่วย</th><th class="n">BOQ</th><th class="n">ราคากลาง</th><th class="n">+VAT 7%</th><th class="n">ต่าง</th><th class="n">ต่าง +VAT</th><th>รายการที่จับคู่</th></tr></thead>
@@ -203,6 +219,16 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
       <li><b>ส่วนต่างไม่เท่ากับส่วนเกิน</b> ราคาที่สูงกว่าบัญชีมาตรฐานอาจอธิบายได้ด้วยค่าขนส่ง ค่าเผื่อเสียหาย ขอบเขตงานที่รวมอยู่ในบรรทัดนั้น หรือราคาตลาดที่เปลี่ยนไประหว่างปี หน้านี้แสดงตัวเลขให้เทียบ ไม่ได้สรุปว่ารายการใดผิดปกติ</li>
       <li><b>OCR ไม่สมบูรณ์แบบ</b> ตัวเลขส่วนใหญ่ตรวจแล้วตรง แต่บรรทัดที่ตารางซ้อนกันหรือสแกนเอียงอาจคลาดเคลื่อน ทุกแถวระบุเล่มและหน้าไว้ให้กลับไปเปิดต้นฉบับตรวจได้</li>
     </ul>
+  </details>
+  <details open><summary>ดาวน์โหลดข้อมูล</summary>
+    <ul class="small">
+      <li><a href="csv/boq_items.csv" download>boq_items.csv</a> — รายการใน ปร.4 ทุกบรรทัด</li>
+      <li><a href="csv/boq_summary.csv" download>boq_summary.csv</a> — ยอดสรุปรายหมวดใน ปร.5</li>
+      <li><a href="csv/std_price_2568.csv" download>std_price_2568.csv</a> — บัญชีราคามาตรฐานราชการ 2568</li>
+      <li><a href="csv/price_comparison.csv" download>price_comparison.csv</a> — ผลจับคู่ราคาทุกระดับความเหมือน</li>
+      <li><a href="data.json" download>data.json</a> — ข้อมูลทั้งหมดที่หน้านี้ใช้</li>
+    </ul>
+    <p class="small muted">ไฟล์ CSV เข้ารหัส UTF-8 พร้อม BOM เปิดใน Excel ภาษาไทยได้ทันที</p>
   </details>
   <details><summary>ทำซ้ำเองได้</summary>
     <p class="small">สคริปต์ทั้งหมดอยู่ในคลังเดียวกันนี้: <code>extract_pages.py</code> แตกภาพจาก PDF, <code>ocr_run.py</code> รัน OCR, <code>parse_boq.py</code> แปลงตารางเป็น CSV, <code>ref_prices.py</code> แตกบัญชีราคามาตรฐาน, <code>match_prices.py</code> จับคู่ราคา และ <code>build_data.py</code> รวมเป็นข้อมูลของหน้านี้ ไฟล์ CSV อยู่ในโฟลเดอร์ <code>csv/</code></p>
@@ -232,6 +258,10 @@ const el = (t,a={},...kids)=>{const e=document.createElement(t);
   for(const k in a){ k==='class'?e.className=a[k]:k==='html'?0:e.setAttribute(k,a[k]); }
   for(const kid of kids) e.append(kid); return e;};
 const src = r => `${BOOKS[r.b]||r.b} น.${r.p}`;
+// one product, written with a different outline number or spacing on each page
+const ckey = (d,u) => (d||'').replace(/^[-\s\d.]+/,'').replace(/^งาน/,'')
+  .replace(/cylinder/ig,'ทรงกระบอก').replace(/[\s.()\-'"=]/g,'').toLowerCase()
+  + '|' + (u||'').replace(/\.$/,'');
 
 let D=null;
 
@@ -288,7 +318,16 @@ function overview(){
     ' บาท เทียบกับยอดรวมที่พิมพ์ไว้ในเอกสาร ' + fmt(grand) + ' บาท ต่างกัน ' + fmt(diff) +
     ' บาท' + (Math.abs(diff) < 1 ? ' — ตรงกันพอดี เป็นหลักฐานว่าตัวเลขที่อ่านมาไม่คลาดเคลื่อน' : '');
   document.getElementById('f-items').textContent = fmt0(D.items.length)+' บรรทัดรายการ';
-  document.getElementById('f-pages').textContent = D.meta.n_pages+' หน้า · 3 เล่ม';
+  const done=D.meta.pages_ocr||D.meta.n_pages, all=D.meta.n_pages;
+  document.getElementById('f-pages').textContent =
+    (done<all ? `อ่านแล้ว ${done} จาก ${all} หน้า` : `${all} หน้า`) + ' · 3 เล่ม';
+  if(done<all){
+    const b=el('div',{class:'note'});
+    b.innerHTML='<b>ข้อมูลยังไม่ครบ</b> — ขณะสร้างหน้านี้ OCR อ่านไปแล้ว <b>'+done+
+      ' จาก '+all+' หน้า</b> ('+Math.round(done/all*100)+'%) ยอดรวมรายหมวดจากแบบ ปร.5 ครบถ้วนแล้ว '+
+      'แต่จำนวนบรรทัดรายการและตารางเทียบราคายังเพิ่มได้อีกเมื่ออ่านครบ';
+    document.querySelector('#s-overview h2').after(b);
+  }
 }
 
 function cats(){
@@ -329,6 +368,8 @@ function items(){
     rows.slice(0,CAP).forEach(r=>{
       tb.append(el('tr',{},
         el('td',{}, el('div',{},(r.n?r.n+' ':'')+(r.d||'')),
+                    r.bad?el('div',{class:'small',style:'color:var(--warn)'},
+                      '⚠ ราคาต่อหน่วย × จำนวน ไม่เท่ากับจำนวนเงินในแถวนี้ — น่าจะอ่านคอลัมน์เคลื่อน ควรเปิดต้นฉบับตรวจ'):'',
                     r.s?el('div',{class:'small muted'},r.s):''),
         el('td',{class:'n'}, r.q===null?'—':fmt(r.q)),
         el('td',{}, r.u||''),
@@ -358,7 +399,8 @@ function dupes(){
         el('td',{class:'n'}, String(v.n)),
         el('td',{class:'n'}, fmt(v.qty)),
         el('td',{}, v.desc),
-        el('td',{class:'small muted'}, v.pages.join(', '))));
+        el('td',{class:'small muted'},
+          v.pages.map(s=>s.replace(/^(v\d)\s/, (m,b)=>(BOOKS[b]||b)+' ')).join(' · '))));
     });
     t.append(tb);
     box.append(el('h3',{}, d.label+' · '+d.unit+' — ต่างกัน '+d.spread_pct.toFixed(1)+'%'),
@@ -374,13 +416,9 @@ function cmp(){
     let rows=D.cmp.filter(r=>r.dm!==null&&r.dm!==undefined);
     if(qual==='eg') rows=rows.filter(r=>r.quality==='exact'||r.quality==='good');
     if(q) rows=rows.filter(r=>(r.d||'').toLowerCase().includes(q)||(r.ref||'').toLowerCase().includes(q));
-    // "Dai 9 มม." and "Dai. 9 มม." are the same line written twice: fold spacing
-    // and punctuation away so one product shows once
+    // the same product is written with a different outline number on each page
     const seen=new Set(); const uniq=[];
-    rows.forEach(r=>{
-      const k=(r.d||'').replace(/[\s.()\-]/g,'').toLowerCase()+'|'+r.bm+'|'+r.u;
-      if(!seen.has(k)){seen.add(k);uniq.push(r);}
-    });
+    rows.forEach(r=>{const k=ckey(r.d,r.u); if(!seen.has(k)){seen.add(k);uniq.push(r);}});
     uniq.sort((a,b)=>(b.dv??b.dm??-999)-(a.dv??a.dm??-999));
     document.getElementById('cmp-count').textContent =
       `${fmt0(uniq.length)} รายการ (รวมบรรทัดซ้ำแล้ว ${fmt0(rows.length)} บรรทัด)`;
@@ -403,8 +441,102 @@ function cmp(){
   draw();
 }
 
+/* ---- charts: hand-drawn inline SVG, so the page needs no library ---- */
+const NS='http://www.w3.org/2000/svg';
+const S=(t,a={},...kids)=>{const e=document.createElementNS(NS,t);
+  for(const k in a) e.setAttribute(k,a[k]);
+  for(const kid of kids) e.append(kid); return e;};
+const clip=(s,n)=> s.length>n ? s.slice(0,n-1)+'…' : s;
+const widthOf = id => Math.max(300, document.getElementById(id).clientWidth || 640);
+
+function chartTopCats(){
+  const box=document.getElementById('c-top'); box.textContent='';
+  const subs=D.cats.filter(c=>c.depth===2&&c.cost>0).sort((a,b)=>b.cost-a.cost).slice(0,18);
+  if(!subs.length) return;
+  const max=subs[0].cost;
+  subs.forEach(c=>{
+    box.append(el('div',{class:'bar'},
+      el('div',{class:'lab'},
+        el('span',{}, (c.num?c.num+' ':'')+c.d.replace(/^\d[\d.]*\s*/,'')),
+        el('span',{class:'num'}, fmt0(c.cost))),
+      el('div',{class:'track'}, el('div',{class:'fill',style:`width:${c.cost/max*100}%`}))));
+  });
+}
+
+function chartDiff(){
+  const box=document.getElementById('c-diff'); box.textContent='';
+  const seen=new Set(), rows=[];
+  D.cmp.filter(r=>(r.quality==='exact'||r.quality==='good')&&r.dm!==null&&r.dm!==undefined)
+    .forEach(r=>{const k=ckey(r.d,r.u); if(!seen.has(k)){seen.add(k);rows.push(r);}});
+  if(!rows.length) return;
+  rows.sort((a,b)=>(b.dm??0)-(a.dm??0));
+  const W=widthOf('c-diff'), labW=Math.max(130,Math.min(300,W*0.42)), rowH=24,
+        padR=54, H=rows.length*rowH+34, plotW=W-labW-padR;
+  const maxAbs=Math.max(20,...rows.map(r=>Math.max(Math.abs(r.dm||0),Math.abs(r.dv||0))));
+  const x=v=>labW+plotW/2+(v/maxAbs)*(plotW/2);
+  const g=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img',
+    'aria-label':'ส่วนต่างราคาเทียบบัญชีราคากลาง'});
+  // zero line and two guides
+  [-maxAbs/2,0,maxAbs/2].forEach(v=>{
+    g.append(S('line',{x1:x(v),x2:x(v),y1:16,y2:H-18,stroke:'var(--line)',
+      'stroke-dasharray':v===0?'':'3 3'}));
+    g.append(S('text',{x:x(v),y:11,'text-anchor':'middle','font-size':10,
+      fill:'var(--muted)'},document.createTextNode((v>0?'+':'')+v.toFixed(0)+'%')));
+  });
+  rows.forEach((r,i)=>{
+    const y=24+i*rowH, c=(r.dm>0)?'var(--up)':'var(--down)';
+    g.append(S('text',{x:0,y:y+11,'font-size':11,fill:'var(--fg)'},
+      document.createTextNode(clip(r.d.replace(/^[-\s\d.]+/,''),Math.floor(labW/6.4)))));
+    const x0=x(0), x1=x(r.dm||0);
+    g.append(S('rect',{x:Math.min(x0,x1),y:y+2,width:Math.max(1,Math.abs(x1-x0)),
+      height:13,fill:c,rx:2,opacity:.85},
+      S('title',{},document.createTextNode(
+        `${r.d}\nBOQ ${fmt(r.bm)} / ราคากลาง ${fmt(r.rm)} ${r.u}\nต่าง ${pct(r.dm)} · หลัง VAT ${pct(r.dv)}`))));
+    if(r.dv!==null&&r.dv!==undefined)
+      g.append(S('line',{x1:x(r.dv),x2:x(r.dv),y1:y,y2:y+17,stroke:'var(--fg)','stroke-width':2}));
+    g.append(S('text',{x:W-4,y:y+12,'text-anchor':'end','font-size':10.5,fill:c},
+      document.createTextNode(pct(r.dm))));
+  });
+  box.append(g);
+}
+
+function chartSpread(){
+  const box=document.getElementById('c-spread'); box.textContent='';
+  const rows=D.dupes.slice(0,14);
+  if(!rows.length) return;
+  const W=widthOf('c-spread'), labW=Math.max(130,Math.min(300,W*0.42)), rowH=26,
+        padR=46, H=rows.length*rowH+34, plotW=W-labW-padR;
+  const maxR=Math.min(5,Math.max(...rows.map(r=>r.hi/r.lo)));
+  const x=v=>labW+((Math.min(v,maxR)-1)/(maxR-1||1))*plotW;
+  const g=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,role:'img',
+    'aria-label':'ช่วงราคาต่อหน่วยของรายการชื่อเดียวกัน'});
+  for(let t=1;t<=maxR;t+=(maxR-1)/4||1){
+    g.append(S('line',{x1:x(t),x2:x(t),y1:16,y2:H-18,stroke:'var(--line)','stroke-dasharray':'3 3'}));
+    g.append(S('text',{x:x(t),y:11,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},
+      document.createTextNode(t.toFixed(1)+'×')));
+  }
+  rows.forEach((r,i)=>{
+    const y=24+i*rowH+7;
+    g.append(S('text',{x:0,y:y+4,'font-size':11,fill:'var(--fg)'},
+      document.createTextNode(clip(r.label.replace(/^[-\s\d.]+/,''),Math.floor(labW/6.4)))));
+    g.append(S('line',{x1:x(1),x2:x(r.hi/r.lo),y1:y,y2:y,stroke:'var(--accent)','stroke-width':2,opacity:.45}));
+    r.variants.forEach(v=>{
+      g.append(S('circle',{cx:x(v.rate/r.lo),cy:y,r:Math.min(9,4+Math.log2(v.n+1)*1.6),
+        fill:'var(--accent)',opacity:.85},
+        S('title',{},document.createTextNode(
+          `${v.desc}\n${fmt(v.rate)} ${r.unit} · พบ ${v.n} บรรทัด\n${v.pages.join(', ')}`))));
+    });
+    g.append(S('text',{x:W-4,y:y+4,'text-anchor':'end','font-size':10.5,fill:'var(--muted)'},
+      document.createTextNode((r.hi/r.lo).toFixed(1)+'×')));
+  });
+  box.append(g);
+}
+
+function drawCharts(){ chartTopCats(); chartDiff(); chartSpread(); }
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,200);});
+
 fetch('data.json').then(r=>r.json()).then(d=>{
-  D=d; tabs(); overview(); cats(); items(); dupes(); cmp();
+  D=d; tabs(); overview(); cats(); items(); dupes(); cmp(); drawCharts();
 }).catch(e=>{
   document.querySelector('main').prepend(
     el('div',{class:'note'},'โหลดข้อมูลไม่สำเร็จ: '+e.message));
