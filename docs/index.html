@@ -1009,6 +1009,15 @@ const MARKET=[
   p:59,u:'ต้น',s:'ร้านบน Shopee หลายราย',src:'Shopee ผ่าน BigGo',
   url:'https://biggo.co.th/s/Tillandsia%20funckiana/',
   note:'ช่วงที่พบ 15-350 บาท ส่วนใหญ่ 59-89 บาท'},
+ {c:'พรรณไม้',n:'Tillandsia ionantha (ทิลแลนเซีย ไอโอแนนธา)',
+  sz:'สายพันธุ์ pink ซึ่งแพงที่สุดที่พบ',p:159,u:'ต้น',
+  s:'Tillandsia corner นครปฐม บน Shopee',src:'Shopee ผ่าน BigGo',
+  url:'https://biggo.co.th/s/Tillandsia%20ionantha/',
+  note:'ตัวทั่วไปถูกกว่ามาก: fuego 10 · var stricta 20 · airplants 39 · vanhyningii 50 · huamelula 59 · Lazada ยกกอ 3-5 หัว 12 บาท'},
+ {c:'พรรณไม้',n:'Tillandsia cyanea (สับปะรดสีไซยาเนีย)',sz:'ประกาศไม่ระบุขนาด',p:220,u:'ต้น',
+  s:'Maimongkon บน Lazada',src:'Shopee/Lazada ผ่าน BigGo',
+  url:'https://biggo.co.th/s/Tillandsia%20cyanea/',
+  note:'เลือกตัวที่แพงที่สุดที่พบมาเทียบ อีกสองร้านขาย 99 บาท'},
  {c:'พรรณไม้',n:'ถังทองแคคตัส (Echinocactus grusonii) 18-20 ซม.',sz:'สูง 0.18-0.20 ม.',
   p:180,u:'ต้น',s:'ร้านบน Shopee',src:'Shopee ผ่าน BigGo',
   url:'https://biggo.co.th/s/%E0%B8%96%E0%B8%B1%E0%B8%87%E0%B8%97%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%84%E0%B8%84%E0%B8%95%E0%B8%B1%E0%B8%AA/',
@@ -1282,6 +1291,13 @@ function boqRate(book,page,rx,withLab){
   if(!r) return null;
   return withLab ? (r.mr||0)+(r.lr||0) : (r.mr||0);
 }
+/* same description, more than one rate on the page: pick the high or low one */
+function boqRateX(book,page,rx,pick){
+  const rs=D.items.filter(x=>x.b===book && x.p===page && rx.test(x.d||'') && x.mr)
+                  .map(x=>x.mr);
+  if(!rs.length) return null;
+  return pick==='min' ? Math.min(...rs) : Math.max(...rs);
+}
 
 /* Three buckets, never mixed:
    SAME  - same product, and both sides state a size or spec close enough.
@@ -1308,6 +1324,18 @@ function pairsSame(){
     r:boqRate('v3',63,/^- ชาฮกเกี้ยน สูงถึงยอดใบ 0\.25/),
     m:MK('ชาดัด ชาฮกเกี้ยน ถุง 7 สูง 30 ซม. ขายส่ง'),
     note:'ไม้ชนิดเดียวกัน ขนาด 0.30 ม. ตรงกับช่วงในแบบ และเป็นราคาส่งทั้งคู่ · ในแบบเองยังมีชาฮกเกี้ยน 0.15-0.20 ม. อีก 30,000 ต้น ที่ 10.00 บาท/ต้น (ผนวก 3.2 น.76)'},
+   {c:'พรรณไม้',b:'Tillandsia ionantha สูง 0.10-0.15 ม. — บรรทัดแพง (100 ต้น)',
+    r:boqRateX('v3',100,/Tillandsia lonantha/,'max'),
+    m:MK('Tillandsia ionantha (ทิลแลนเซีย ไอโอแนนธา)'),
+    note:'ชนิดเดียวกัน ขนาดเดียวกัน · เทียบกับสายพันธุ์ที่แพงที่สุดที่พบ ถ้าเทียบตัวทั่วไป 10-59 บาท จะห่างกัน 68-400 เท่า · หน้าเดียวกันของแบบยังมีบรรทัด Tillandsia ionantha ขนาดเดียวกันอีกบรรทัดที่ 499.78 บาท'},
+   {c:'พรรณไม้',b:'Tillandsia ionantha สูง 0.10-0.15 ม. — บรรทัดถูก (50 ต้น)',
+    r:boqRateX('v3',100,/Tillandsia lonantha/,'min'),
+    m:MK('Tillandsia ionantha (ทิลแลนเซีย ไอโอแนนธา)'),
+    note:'บรรทัดเดียวกันทุกอย่างกับแถวบน ต่างกันแค่ราคา · เทียบกับสายพันธุ์ที่แพงที่สุดที่พบเช่นกัน'},
+   {c:'พรรณไม้',b:'Tillandsia cyanea สูง 0.10-0.15 ม. (50 ต้น)',
+    r:boqRate('v3',100,/Tillandsia cyanea/),
+    m:MK('Tillandsia cyanea (สับปะรดสีไซยาเนีย)'),
+    note:'ชนิดเดียวกัน · เทียบกับประกาศที่แพงที่สุดที่พบ อีกสองร้านขาย 99 บาท'},
    {c:'พรรณไม้',b:'Mammillaria elongata (250 ต้น)',
     r:boqRate('v3',101,/Mamillaria elongata/),m:MK('Mammillaria elongata (แมมนิ้วทอง)'),
     note:'ชนิดเดียวกัน · เทียบกับไม้รวมนิ้วที่แพงที่สุดที่พบ ถ้าเทียบต้นเดี่ยวทั่วไป 20-25 บาท จะห่างกันราว 10 เท่า'},
