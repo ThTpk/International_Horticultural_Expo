@@ -292,10 +292,34 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
     เช่น ทรายหยาบบดอัดราคา 364.33 อยู่ในเล่มงานภูมิสถาปัตยกรรมทั้งหมด ส่วน 519.77 อยู่ในงานอาคารหมู่บ้านอีสาน
     ดูคอลัมน์หน้าประกอบทุกครั้ง และเปิดต้นฉบับยืนยันก่อนสรุป
     <br>รายการที่ชื่อระบุชนิดต่างกัน เช่น “(1 ชั้น)” กับ “(2 ชั้น)” ถูกนับแยกกันแล้ว ไม่นำมาเทียบกัน</div>
+  <div class="note" id="dupes-key"></div>
+
+  <h3>ตารางสรุป</h3>
+  <p class="muted small">เรียงตามเงินที่ต่างกัน · ช่อง “ถ้าใช้อัตราต่ำสุด” คือเอาปริมาณทั้งหมดของรายการนั้นคูณกับอัตราที่ถูกที่สุด
+    ที่โครงการเดียวกันนี้ใช้อยู่แล้ว ไม่ใช่ราคาตลาด · ส่วนต่างที่ได้<b>ไม่ใช่ส่วนเกิน</b> อัตราที่ต่างกันอาจมาจากคนละเล่ม
+    คนละชุดงาน หรือขอบเขตงานในบรรทัดนั้นไม่เหมือนกัน</p>
+  <div class="tblbox"><table id="t-dupes-sum">
+    <thead><tr><th>รายการ</th><th>หน่วย</th><th class="n">กี่อัตรา</th><th class="n">ต่ำสุด</th>
+      <th class="n">สูงสุด</th><th class="n">ต่างกี่เท่า</th><th class="n">ปริมาณรวม</th>
+      <th class="n">เป็นเงิน</th><th class="n">ถ้าใช้อัตราต่ำสุด</th><th class="n">ส่วนต่าง</th></tr></thead>
+    <tbody></tbody></table></div>
+
   <h3>ช่วงราคาของแต่ละรายการ</h3>
   <p class="muted small">จุดคือราคาต่อหน่วยที่พบ ขนาดจุดบอกว่าพบกี่บรรทัด เส้นเชื่อมคือช่วงจากต่ำสุดถึงสูงสุด</p>
   <div id="c-spread"></div>
+
+  <h3>รายละเอียดรายรายการ</h3>
   <div id="dupes"></div>
+
+  <div class="note"><b>สิ่งที่ตารางนี้จับไม่ได้</b> —
+    ตัวตรวจเทียบจากชื่อที่สะกดตรงกันเป๊ะ รายการเดียวกันที่เขียนชื่อต่างกันจึงถูกนับแยกและหลุดออกไป
+    ตัวอย่างที่พบจากการไล่ด้วยมือ:<br>
+    <b>ทรายหยาบ</b> ถูกตั้งราคาไว้ 6 อัตราทั้งสามเล่ม — 103.95 · 364.33 · 494.78 · 508.10 · 519.77 · 706.61 บาท/ลบ.ม.
+    ห่างกัน 6.8 เท่า แต่เขียนชื่อต่างกัน (“ทรายหยาบ”, “งานทรายหยาบ”, “ทรายหยาบบดอัด”, “ทรายหยาบ (หนา 10 ซม.)”)
+    ตารางข้างบนจึงแยกเป็นคนละรายการ<br>
+    <b>ชาฮกเกี้ยน</b> สูง 0.25-0.30 ม. อยู่ที่ 149.93 บาท/ต้น ส่วนสูง 0.15-0.20 ม. อยู่ที่ 10.00 บาท/ต้น
+    ต่างกัน 15 เท่าทั้งที่ความสูงต่างกัน 10 ซม. — คนละบรรทัดคนละขนาด ตัวตรวจจึงไม่นับว่าซ้ำ<br>
+    ใช้ช่อง “ค้นรายการทั้งหมด” ไล่เองจะครอบคลุมกว่า</div>
 </section>
 
 <section id="s-cmp">
@@ -554,7 +578,48 @@ function items(){
   draw();
 }
 
+/* one row per item: how many rates, the span, and what the span is worth */
+function dupeRows(){
+  return D.dupes.map(d=>{
+    const vs=d.variants;
+    const lo=Math.min(...vs.map(v=>v.rate)), hi=Math.max(...vs.map(v=>v.rate));
+    const qty=vs.reduce((s,v)=>s+(v.qty||0),0);
+    const amt=vs.reduce((s,v)=>s+(v.qty||0)*v.rate,0);
+    return {d,lo,hi,qty,amt,atLo:qty*lo,gap:amt-qty*lo,rates:vs.length,
+            ratio:lo?hi/lo:0};
+  }).sort((a,b)=>b.gap-a.gap);
+}
+
+function dupesSummary(){
+  const rows=dupeRows();
+  const tb=document.querySelector('#t-dupes-sum tbody'); if(!tb) return;
+  tb.textContent='';
+  rows.forEach(r=>{
+    tb.append(el('tr',{},
+      el('td',{}, r.d.label),
+      el('td',{class:'small'}, r.d.unit),
+      el('td',{class:'n'}, String(r.rates)),
+      el('td',{class:'n num'}, fmt(r.lo)),
+      el('td',{class:'n num'}, fmt(r.hi)),
+      el('td',{class:'n'}, r.ratio.toFixed(1)+'×'),
+      el('td',{class:'n num'}, fmt0(r.qty)),
+      el('td',{class:'n num'}, fmt0(r.amt)),
+      el('td',{class:'n num muted'}, fmt0(r.atLo)),
+      el('td',{class:'n num'}, fmt0(r.gap))));
+  });
+  const amt=rows.reduce((s,r)=>s+r.amt,0), gap=rows.reduce((s,r)=>s+r.gap,0);
+  const top=rows.slice().sort((a,b)=>b.ratio-a.ratio)[0];
+  document.getElementById('dupes-key').innerHTML =
+    '<b>'+rows.length+' รายการ</b> ที่ชื่อและหน่วยตรงกันเป๊ะ แต่ถูกตั้งราคาต่อหน่วยไม่เท่ากัน · '+
+    'บรรทัดเหล่านี้รวมเป็นเงิน <b>'+fmt0(amt)+' บาท</b> · '+
+    'ถ้าแต่ละรายการใช้อัตราที่ถูกที่สุดที่โครงการนี้ใช้อยู่แล้วทั้งหมด จะเป็น '+fmt0(amt-gap)+' บาท '+
+    'ต่างกัน <b>'+fmt0(gap)+' บาท</b> · '+
+    'ช่วงที่กว้างที่สุดคือ '+top.d.label.replace(/^-\s*/,'')+' ต่างกัน '+top.ratio.toFixed(1)+' เท่า '+
+    '('+fmt(top.lo)+' ถึง '+fmt(top.hi)+' บาท/'+top.d.unit+')';
+}
+
 function dupes(){
+  dupesSummary();
   const box=document.getElementById('dupes');
   if(!D.dupes.length){ box.append(el('p',{class:'muted small'},'ไม่พบรายการที่ชื่อตรงกันแต่ราคาต่างกัน')); return; }
   D.dupes.forEach(d=>{
