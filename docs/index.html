@@ -256,10 +256,13 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 2.5rem;color:var(--
 
   <h3>ราคาตลาดที่เก็บมา และแหล่งที่มา</h3>
   <p class="muted small">กดชื่อรายการเพื่อเปิดหน้าต้นทาง · ดาวน์โหลด <a href="csv/market_prices.csv">market_prices.csv</a><br>
-    ตารางนี้แสดงเฉพาะราคาที่หน้านี้ใช้เทียบจริง ส่วนไฟล์ CSV เก็บทุกราคาที่เคยค้นมา รวมรายการที่ตัดออกเพราะเป็นคนละสิ่งกับของในงาน</p>
+    ตารางนี้แสดงเฉพาะราคาที่หน้านี้ใช้เทียบจริง ส่วนไฟล์ CSV เก็บทุกราคาที่เคยค้นมา รวมรายการที่ตัดออกเพราะเป็นคนละสิ่งกับของในงาน<br>
+    สองคอลัมน์กลางบอกว่าราคานั้นถูกยกไปวางข้างรายการใดในโครงการ และรายการนั้นตั้งราคาไว้เท่าไร
+    ป้ายกำกับ <b>แบบเดียวกัน</b> / <b>ใกล้เคียง</b> ตรงกับสองตารางด้านบน ส่วน <b>อ้างอิงประกอบ</b> คือราคาที่เก็บไว้เป็นช่วงราคาให้ดูคู่กัน ไม่ได้ใช้เป็นตัวเทียบหลัก</p>
   <div class="tblbox"><table id="t-mk-src">
     <thead><tr><th>หมวด</th><th>รายการ</th><th>ขนาด</th><th class="n">ราคา</th>
-      <th>หน่วย</th><th>ผู้ขาย / แหล่ง</th><th>หมายเหตุ</th></tr></thead>
+      <th>หน่วย</th><th>อาจนำไปเทียบกับรายการใดในโครงการ</th><th class="n">ราคาในโครงการ</th>
+      <th>ผู้ขาย / แหล่ง</th><th>หมายเหตุ</th></tr></thead>
     <tbody></tbody></table></div>
 
   <div class="note"><b>ข้อจำกัดของการเทียบนี้</b> — หลายรายการไม่ใช่ของอย่างเดียวกันเป๊ะ
@@ -1334,14 +1337,46 @@ function market(){
   document.getElementById('mk-none-sum').textContent =
     'รวม ' + fmt0(none) + ' บาท ที่ไม่มีทั้งของแบบเดียวกันและของใกล้เคียงให้เทียบ';
 
+  /* which line in the project each market price is held up against.
+     Taken from the two comparison tables above, so the two can never drift.
+     ALT covers the rows that back up a comparison without being the one used. */
+  const USE={}, push=(n,o)=>{(USE[n]=USE[n]||[]).push(o);};
+  same.forEach(x=>push(x.m.n,{b:x.b,r:x.r,k:'แบบเดียวกัน'}));
+  near.forEach(x=>push(x.m.n,{b:x.b,r:x.r,k:'ใกล้เคียง'}));
+  const ALT={
+   'สนใบพาย':{b:'สนใบพาย ทรงเก๋งจีน Ø 3 นิ้ว สูง 1.50-2.00 ม.',
+     r:boqRate('v3',53,/สนใบพาย ทรงเก๋งจีน Ø 3/)},
+   'แผ่นยาง SBR หนา 20 มม. (เฉพาะวัสดุ)':{b:'พื้นยางสังเคราะห์ หนา 20 มม.',
+     r:boqRate('v3',107,/พื้นยางสังเคราะห์/)},
+   'พื้นยาง EPDM ไร้รอยต่อ (เริ่มต้น)':{b:'พื้นยางสังเคราะห์ หนา 20 มม.',
+     r:boqRate('v3',107,/พื้นยางสังเคราะห์/)},
+   'โคมไฟถนน LED 50 W พร้อมขายึด':{b:'โคมไฟถนน สูง 6 ม. (งานแท่นรับเสาไฟ)',
+     r:boqRate('v2',183,/โคมไฟถนน สูง 6 ม/)},
+   'น้ำตกหินเทียม DIY':{b:'น้ำตกแบบที่ 1 ระดับสูงสุดไม่เกิน 2.00 ม.',
+     r:boqRate('v3',107,/น้ำตกแบบที่1/)},
+  };
+  Object.keys(ALT).forEach(k=>{
+    if(!USE[k]) push(k,{b:ALT[k].b,r:ALT[k].r,k:'อ้างอิงประกอบ'});
+  });
+
   const tm=document.querySelector('#t-mk-src tbody'); tm.textContent='';
   MARKET.forEach(m=>{
+    const list=USE[m.n]||[];
+    const tdTo=el('td',{class:'small'}), tdRate=el('td',{class:'n num'});
+    if(!list.length){ tdTo.className='small muted'; tdTo.append('—');
+                      tdRate.className='n muted'; tdRate.append('—'); }
+    list.forEach((u,i)=>{
+      if(i){ tdTo.append(el('br')); tdRate.append(el('br')); }
+      tdTo.append(u.b, el('span',{class:'small muted'},' · '+u.k));
+      tdRate.append(u.r?fmt(u.r):'—');
+    });
     tm.append(el('tr',{},
       el('td',{class:'small'}, m.c),
       el('td',{}, el('a',{href:m.url,target:'_blank',rel:'noopener'}, m.n)),
       el('td',{class:'small'}, m.sz),
       el('td',{class:'n num'}, fmt(m.p)),
       el('td',{}, m.u),
+      tdTo, tdRate,
       el('td',{class:'small'}, m.s),
       el('td',{class:'small muted'}, m.note)));
   });
