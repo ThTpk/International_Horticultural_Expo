@@ -191,6 +191,34 @@ def fill_material_by_position(labels, cmap):
         cmap.setdefault('mat_amount', gap[1])
 
 
+CANON_DETAIL = ['item_no', 'description', 'qty', 'unit', 'mat_rate',
+                'mat_amount', 'lab_rate', 'lab_amount', 'total', 'note']
+
+
+def canonical_detail_map(g, depth, cmap):
+    """Trust the form's fixed column order over a header the OCR mangled.
+
+    The por-ror 4 detail table always runs ลำดับ, รายการ, จำนวน, หน่วย, then the
+    material rate and amount, the labour rate and amount, the combined total and
+    a note - ten columns, nine where the note column is absent. On 485 of the 554
+    detail tables the header-derived map already lands exactly there. On the rest
+    the header is unusable: the contractor's watermark prints across the heading
+    band and OCR returns it as an extra column, or it pairs the stacked
+    sub-labels the wrong way round. Both shift the map, and a shifted map reads
+    the labour rate as the material rate and the note column as the amount, which
+    is how page 104 of book 1 came to show concrete at 518.77 with no total.
+
+    Where the data rows are nine or ten wide the order is known, so use it.
+    """
+    widths = collections.Counter(len(r) for r in g[depth:])
+    if not widths:
+        return cmap
+    width = widths.most_common(1)[0][0]
+    if width not in (9, 10):
+        return cmap
+    return {f: i for i, f in enumerate(CANON_DETAIL) if i < width}
+
+
 def num(s):
     if not s:
         return ''
@@ -241,6 +269,8 @@ def main():
                 skipped[sig] += 1
                 continue
             cmap = column_map(labels, schema)
+            if schema is SCHEMA_DETAIL:
+                cmap = canonical_detail_map(g, depth, cmap)
             if 'description' not in cmap:
                 skipped[sig] += 1
                 continue
